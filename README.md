@@ -1,93 +1,397 @@
-# fonixsearch
+# Foxin Search
 
+> Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.
 
+[![GitLab Tag](https://img.shields.io/gitlab/v/tag/staticcanvas/foxinsearch?logo=gitlab)](https://gitlab.com/staticcanvas/foxinsearch/-/tags)
+[![GitLab Release](https://img.shields.io/gitlab/v/release/staticcanvas/foxinsearch?logo=gitlab)](https://gitlab.com/staticcanvas/foxinsearch/-/releases)
+[![npm version](https://img.shields.io/npm/v/foxin-search.svg?logo=npm)](https://www.npmjs.com/package/foxin-search)
+[![GitLab CI](https://img.shields.io/gitlab/pipeline-status/staticcanvas/foxinsearch?branch=main&logo=gitlab)](https://gitlab.com/staticcanvas/foxinsearch/-/pipelines)
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 📋 Table of Contents
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Features](#-features)
+- [Installation](#-installation)
+- [Quick Start](#-quick-start)
+- [Usage](#-usage)
+- [Configuration](#-configuration)
+- [API Reference](#-api-reference)
+- [JSON Data Format](#-json-data-format)
+- [Examples](#-examples)
+- [License](#-license)
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## ✨ Features
+
+### 🔍 Search Functionality
+
+- Uses **Lunr.js** for full-text search
+- Filters by tag and category
+- Real-time search as you type
+- Configurable minimum search length
+- Score-based ranking for relevant results
+
+### 📊 Index Management
+
+- Displays index count in search input placeholder
+- Loads search data from JSON file
+- Builds search index on initialization
+- Efficient client-side indexing
+
+### 🎯 Result Display
+
+- Highlights search terms in results
+- Shows title, excerpt, category, and tags
+- Configurable maximum results
+- Clean, customizable output
+
+### 🔧 Debug Logging
+
+- Comprehensive console.log statements throughout
+- Tracks initialization, search operations, and results
+- Easy debugging and development
+
+---
+
+## 📦 Installation
+
+### npm
+
+```bash
+npm install foxin-search
+```
+
+### CDN
+
+```html
+<script src="https://unpkg.com/foxin-search/dist/@1.0.0/dist/foxin.min.js"></script>
+```
+
+### Jjsdelivr: ***UMD Build***
+```html
+<!-- UMD Build -->
+<script src="https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.min.js"></script>
+```
+
+### Jjsdelivr
+```html
+<!-- ESM Build -->
+<script type="module">
+  import Foxin from 'https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.esm.js';
+</script>
+```
+
+### Manual
+
+Download the latest release from [GitLab Releases](https://gitlab.com/staticcanvas/foxinsearch/-/releases) and include `dist/foxin.min.js` in your project.
+
+---
+
+## 🚀 Quick Start
+
+1. **Include the library:**
+
+```html
+<script src="path/to/foxin.min.js"></script>
+```
+
+2. **Create your HTML structure:**
+
+```html
+<input type="text" id="search-input" placeholder="Search...">
+<div id="search-loader" style="display: none;">Loading...</div>
+<div id="search-results"></div>
+```
+
+3. **Initialize Foxin:**
+
+```js
+const search = new Foxin({
+    searchDataUrl: '/search-data.json',
+    minSearchLength: 2,
+    maxResults: 20
+});
+
+await search.init(
+    '#search-input',
+    '',              // initial search term
+    '',              // filter by tag
+    '',              // filter by category
+    '#search-results',
+    '#search-loader'
+);
+```
+
+---
+
+## 📖 Usage
+
+### Basic Example
+
+```js
+// Initialize
+const search = new Foxin({
+    searchDataUrl: '/search-data.json',
+    minSearchLength: 2,
+    maxResults: 20
+});
+
+// Set up search
+await search.init(
+    '#search-input',     // search input element
+    'javascript',        // initial search term
+    'tutorial',          // filter by tag
+    'programming',       // filter by category  
+    '#search-results',   // results output element
+    '#search-loader'     // loading indicator element
+);
+```
+
+### Advanced Example
+
+```js
+const search = new Foxin({
+    searchDataUrl: '/api/search.json',
+    minSearchLength: 3,
+    maxResults: 50,
+    highlightTag: 'mark'  // Use <strong> instead of <mark>
+});
+
+// Initialize with filters
+await search.init(
+    '#search-input',
+    'react',
+    'tutorial',
+    'frontend',
+    '#results',
+    '#loader'
+);
+
+// Perform manual search
+search.search('javascript', 'beginner', 'programming');
+
+// Clear search
+search.clear();
+```
+
+---
+
+## ⚙️ Configuration
+
+### Constructor Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `searchDataUrl` | `string` | `'/search-data.json'` | URL to the JSON file containing search data |
+| `minSearchLength` | `number` | `2` | Minimum characters required before searching |
+| `maxResults` | `number` | `10` | Maximum number of results to display |
+| `highlightTag` | `string` | `'mark'` | HTML tag to use for highlighting search terms |
+
+### Init Parameters
+
+```js
+await search.init(
+    searchElement,    // HTMLElement or selector string
+    searchTerm,       // string - initial search term
+    tag,             // string - filter by tag
+    category,        // string - filter by category
+    outputElement,   // HTMLElement or selector string
+    loaderElement    // HTMLElement or selector string (optional)
+);
+```
+
+---
+
+## 📚 API Reference
+
+### Methods
+
+#### `init(searchElement, searchTerm, tag, category, outputElement, loaderElement)`
+
+Initializes the search functionality and sets up event listeners.
+
+**Parameters:**
+- `searchElement` - Search input element or selector
+- `searchTerm` - Initial search term (optional)
+- `tag` - Filter by tag (optional)
+- `category` - Filter by category (optional)
+- `outputElement` - Results container element or selector
+- `loaderElement` - Loading indicator element or selector (optional)
+
+**Returns:** `Promise<void>`
+
+#### `search(term, tag, category)`
+
+Performs a manual search operation.
+
+**Parameters:**
+- `term` - Search term
+- `tag` - Filter by tag (optional)
+- `category` - Filter by category (optional)
+
+**Returns:** `Array` - Search results
+
+#### `clear()`
+
+Clears the current search and results.
+
+**Returns:** `void`
+
+#### `getIndexCount()`
+
+Returns the number of items in the search index.
+
+**Returns:** `number`
+
+---
+
+## 📄 JSON Data Format
+
+Your search data JSON file should follow this format:
+
+```json
+[
+  {npm
+    "title": "How to Use JavaScript",
+    "content": "Full content text for indexing...",
+    "excerpt": "Brief description of the content...",
+    "url": "/posts/javascript-guide/",
+    "category": "programming",
+    "tags": ["javascript", "tutorial", "beginner"]
+  },
+  {
+    "title": "Advanced React Patterns",
+    "content": "Complete article content...",
+    "excerpt": "Learn advanced React patterns...",
+    "url": "/posts/react-patterns/",
+    "category": "frontend",
+    "tags": ["react", "javascript", "advanced"]
+  }
+]
+```
+
+### Required Fields
+
+- `title` - The title of the content
+- `content` - Full text content (used for search indexing)
+- `url` - Link to the content
+- `excerpt` - Short description (displayed in results)
+
+### Optional Fields
+
+- `category` - Content category for filtering
+- `tags` - Array of tags for filtering
+
+---
+
+## 💡 Examples
+
+### Jekyll Integration
+
+Create a `search.json` file in your Jekyll site:
+
+```go
+---
+layout: none
+permalink: /search.json
+---
+
+{%- comment -%}
+This template generates a JSON array of all indexable site content:
+- Posts
+- Pages
+- All custom collections defined in _config.yml
+Items can be excluded by setting `search_exclude: true` in front matter.
+{%- endcomment -%}
+
+{%- assign collections = site.collections | map: "label" -%}
+{%- assign documents = site.posts | where_exp: "item", "item.search_exclude != true" -%}
+
+{%- comment -%}
+Iterate through all collections dynamically (excluding 'posts' and 'data')
+and merge their documents into a single array.
+{%- endcomment -%}
+{%- for collection in collections -%}
+  {%- assign coll = site[collection] -%}
+  {%- if coll and collection != "posts" and collection != "data" -%}
+    {%- assign valid_items = coll | where_exp: "item", "item.search_exclude != true" -%}
+    {%- assign documents = documents | concat: valid_items -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- comment -%}
+Add HTML pages as well, excluding the search file itself and excluded pages.
+{%- endcomment -%}
+{%- assign html_pages = site.html_pages | where_exp: "item", "item.search_exclude != true and item.url != '/search.json'" -%}
+{%- assign documents = documents | concat: html_pages -%}
+
+[
+{%- for item in documents -%}
+  {
+    "title": {{ item.title | default: item.name | jsonify }},
+    "url": {{ item.url | relative_url | jsonify }},
+    "collection": {{ item.collection | default: "pages" | jsonify }},
+    "content": {{ item.content | strip_html | strip_newlines | replace: '\n', ' ' | normalize_whitespace | jsonify }},
+    "tags": {{ item.tags | default: empty | jsonify }},
+    "categories": {{ item.categories | default: empty | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/staticcanvas/fonixsearch.git
-git branch -M main
-git push -uf origin main
+
+### Hugo Integration
+
+Create a `search.json` template:
+
+```go
+{{- $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections -}}
+{{- $list := slice -}}
+{{- range $pages -}}
+  {{- $list = $list | append (dict
+    "title" .Title
+    "content" .Plain
+    "excerpt" .Summary
+    "url" .Permalink
+    "category" .Section
+    "tags" .Params.tags
+  ) -}}
+{{- end -}}
+{{- $list | jsonify -}}
 ```
 
-## Integrate with your tools
+# TODO
+ - Add Lunr * search filter for more results https://lunrjs.com/guides/searching.html#scoring
+ - Add Function search to split search content into multiple fields searchterm, tag, category
 
-- [ ] [Set up project integrations](https://gitlab.com/staticcanvas/fonixsearch/-/settings/integrations)
+---
 
-## Collaborate with your team
+## 📝 License
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+MIT License - see [LICENSE](LICENSE) file for details.
 
-## Test and Deploy
+---
 
-Use the built-in continuous integration in GitLab.
+## 🤝 Contributing
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Contributions are welcome! Please feel free to submit a Merge Request.
 
-***
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Merge Request
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 🔗 Links
 
-## Suggestions for a good README
+- [GitLab Repository](https://gitlab.com/staticcanvas/foxinsearch)
+- [Issue Tracker](https://gitlab.com/staticcanvas/foxinsearch/-/issues)
+- [npm Package](https://www.npmjs.com/package/foxin-search)
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+---
 
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Made with ❤️ for static site generators**
