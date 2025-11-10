@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foxin Search Bar Themes</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        .theme-section {
+            background: #2a2a2a;
+            padding: 40px;
+            margin-bottom: 60px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-title {
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .demo-container {
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 40px;
+        }
+
+        /* THEME 1: GLASSMORPHISM */
+        .glass-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .glass-input {
+            width: 100%;
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-loader {
+            margin-top: 16px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .glass-loader::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .glass-results {
+            width: 100%;
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .glass-results-header {
+            padding: 16px 24px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px 18px 0 0;
+        }
+
+        .glass-results-header p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .glass-results-list {
+            padding: 8px 0;
+        }
+
+        .glass-result {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .glass-result:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 32px;
+        }
+
+        .glass-result:last-child {
+            border-bottom: none;
+        }
+
+        .glass-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .glass-result-title a {
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .glass-result-title a:hover {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-result-excerpt {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .glass-result mark {
+            background: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* THEME 2: NEON GLOW */
+        .neon-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .neon-input {
+            width: 100%;
+            padding: 18px 28px;
+            background: #0a0a0a;
+            border: 3px solid #00ff88;
+            border-radius: 12px;
+            color: #00ff88;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3),
+                inset 0 0 20px rgba(0, 255, 136, 0.05);
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+
+        .neon-input::placeholder {
+            color: rgba(0, 255, 136, 0.5);
+        }
+
+        .neon-input:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.6),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+
+        .neon-loader {
+            margin-top: 16px;
+            padding: 12px 24px;
+            background: #0a0a0a;
+            border: 2px solid #ff00ff;
+            border-radius: 8px;
+            color: #ff00ff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+            text-shadow: 0 0 5px rgba(255, 0, 255, 0.8);
+        }
+
+        .neon-loader::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            border-top-color: #ff00ff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            box-shadow: 0 0 10px #ff00ff;
+        }
+
+        .neon-results {
+            width: 100%;
+            margin-top: 16px;
+            background: #0a0a0a;
+            border: 3px solid #00ff88;
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .neon-results-header {
+            padding: 16px 24px;
+            border-bottom: 2px solid #00ff88;
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .neon-results-header p {
+            margin: 0;
+            color: #00ff88;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+
+        .neon-results-list {
+            padding: 8px 0;
+        }
+
+        .neon-result {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .neon-result:hover {
+            background: rgba(0, 255, 136, 0.1);
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.8);
+            box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.1);
+        }
+
+        .neon-result:last-child {
+            border-bottom: none;
+        }
+
+        .neon-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .neon-result-title a {
+            color: #00ff88;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .neon-result-title a:hover {
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+
+        .neon-result-excerpt {
+            margin: 0;
+            color: rgba(0, 255, 136, 0.8);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .neon-result mark {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ffff;
+            padding: 2px 4px;
+            border-radius: 3px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-weight: 600;
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+        }
+
+        /* THEME 3: GRADIENT MODERN */
+        .gradient-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .gradient-input-wrapper {
+            width: 100%;
+            position: relative;
+            padding: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            border-radius: 50px;
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        .gradient-input {
+            width: 100%;
+            padding: 16px 24px 16px 52px;
+            background: #fff;
+            border: none;
+            border-radius: 50px;
+            color: #333;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .gradient-input::placeholder {
+            color: #999;
+        }
+
+        .gradient-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            z-index: 1;
+        }
+
+        .gradient-loader {
+            margin-top: 16px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .gradient-loader::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .gradient-results {
+            width: 100%;
+            margin-top: 16px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .gradient-results-header {
+            padding: 16px 24px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 20px 20px 0 0;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .gradient-results-header p {
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .gradient-results-list {
+            padding: 8px 0;
+        }
+
+        .gradient-result {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gradient-result:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding-left: 32px;
+        }
+
+        .gradient-result:last-child {
+            border-bottom: none;
+        }
+
+        .gradient-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .gradient-result-title a {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .gradient-result-title a:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-result-excerpt {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .gradient-result mark {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            color: #667eea;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* THEME 4: MINIMAL ELEGANT */
+        .minimal-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .minimal-input {
+            width: 100%;
+            padding: 20px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 18px;
+            outline: none;
+            transition: all 0.4s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .minimal-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .minimal-input:focus {
+            border-bottom-color: #fff;
+            padding-left: 12px;
+        }
+
+        .minimal-loader {
+            margin-top: 24px;
+            padding: 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .minimal-loader::before {
+            content: '';
+            width: 20px;
+            height: 2px;
+            background: #fff;
+            animation: expandLine 1.5s ease-in-out infinite;
+        }
+
+        .minimal-results {
+            width: 100%;
+            margin-top: 32px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .minimal-results-header {
+            padding: 0 0 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 16px;
+        }
+
+        .minimal-results-header p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .minimal-results-list {
+            padding: 0;
+        }
+
+        .minimal-result {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .minimal-result:hover {
+            padding-left: 20px;
+        }
+
+        .minimal-result:last-child {
+            border-bottom: none;
+        }
+
+        .minimal-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .minimal-result-title a {
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .minimal-result-title a:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .minimal-result-excerpt {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+        }
+
+        .minimal-result mark {
+            background: transparent;
+            color: #fff;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            padding: 0 2px;
+        }
+
+        /* THEME 5: NEUMORPHISM */
+        .neuro-demo {
+            background: #e0e5ec !important;
+        }
+
+        .neuro-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .neuro-input {
+            width: 100%;
+            padding: 18px 24px;
+            background: #e0e5ec;
+            border: none;
+            border-radius: 20px;
+            color: #666;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 6px 6px 12px #b8bec5,
+                inset -6px -6px 12px #ffffff;
+        }
+
+        .neuro-input::placeholder {
+            color: #999;
+        }
+
+        .neuro-input:focus {
+            box-shadow: inset 8px 8px 16px #b8bec5,
+                inset -8px -8px 16px #ffffff;
+        }
+
+        .neuro-loader {
+            margin-top: 20px;
+            padding: 14px 28px;
+            background: #e0e5ec;
+            border-radius: 30px;
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 6px 6px 12px #b8bec5,
+                -6px -6px 12px #ffffff;
+        }
+
+        .neuro-loader::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(145deg, #cacfd8, #f0f5fc);
+            border-radius: 50%;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .neuro-results {
+            width: 100%;
+            margin-top: 20px;
+            background: #e0e5ec;
+            border-radius: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 8px 8px 16px #b8bec5,
+                -8px -8px 16px #ffffff;
+        }
+
+        .neuro-results-header {
+            padding: 16px 24px;
+            background: linear-gradient(145deg, #cacfd8, #f0f5fc);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .neuro-results-header p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .neuro-results-list {
+            padding: 8px 0;
+        }
+
+        .neuro-result {
+            padding: 20px 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .neuro-result:hover {
+            background: linear-gradient(145deg, #cacfd8, #f0f5fc);
+            box-shadow: inset 4px 4px 8px #b8bec5,
+                inset -4px -4px 8px #ffffff;
+        }
+
+        .neuro-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .neuro-result-title a {
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .neuro-result-title a:hover {
+            color: #667eea;
+        }
+
+        .neuro-result-excerpt {
+            margin: 0;
+            color: #888;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .neuro-result mark {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 600;
+            box-shadow: 2px 2px 4px #b8bec5;
+        }
+
+        /* THEME 6: CYBERPUNK */
+        .cyber-demo {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+        }
+
+        .cyber-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .cyber-input-wrapper {
+            width: 100%;
+            position: relative;
+        }
+
+        .cyber-input {
+            width: 100%;
+            padding: 18px 24px 18px 60px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #00d9ff;
+            border-radius: 0;
+            color: #00d9ff;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2),
+                inset 0 0 20px rgba(0, 217, 255, 0.05);
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+        }
+
+        .cyber-input::placeholder {
+            color: rgba(0, 217, 255, 0.5);
+        }
+
+        .cyber-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff006e;
+        }
+
+        .cyber-corner-tl {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .cyber-corner-tr {
+            top: -2px;
+            right: -2px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .cyber-corner-bl {
+            bottom: -2px;
+            left: -2px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .cyber-corner-br {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .cyber-glitch {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff006e;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 20px;
+            animation: glitch 2s infinite;
+        }
+
+        .cyber-loader {
+            margin-top: 20px;
+            padding: 14px 28px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #ff006e;
+            color: #ff006e;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .cyber-loader::before {
+            content: '▶';
+            font-size: 10px;
+            animation: blink 0.5s infinite;
+        }
+
+        .cyber-results {
+            width: 100%;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00d9ff;
+            max-height: 400px;
+            overflow-y: auto;
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+        }
+
+        .cyber-results-header {
+            padding: 16px 24px;
+            border-bottom: 2px solid #00d9ff;
+            background: rgba(0, 217, 255, 0.1);
+            position: relative;
+        }
+
+        .cyber-results-header::before {
+            content: '[';
+            position: absolute;
+            left: 8px;
+            color: #ff006e;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cyber-results-header::after {
+            content: ']';
+            position: absolute;
+            right: 8px;
+            color: #ff006e;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cyber-results-header p {
+            margin: 0;
+            color: #00d9ff;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+        }
+
+        .cyber-results-list {
+            padding: 8px 0;
+        }
+
+        .cyber-result {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .cyber-result::before {
+            content: '>';
+            position: absolute;
+            left: 8px;
+            color: #ff006e;
+            font-weight: bold;
+        }
+
+        .cyber-result:hover {
+            background: rgba(0, 217, 255, 0.1);
+            padding-left: 32px;
+            box-shadow: inset 4px 0 0 #ff006e;
+        }
+
+        .cyber-result:last-child {
+            border-bottom: none;
+        }
+
+        .cyber-result-title {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .cyber-result-title a {
+            color: #00d9ff;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .cyber-result-title a:hover {
+            color: #ff006e;
+            text-shadow: 0 0 5px #ff006e;
+        }
+
+        .cyber-result-excerpt {
+            margin: 0;
+            color: rgba(0, 217, 255, 0.8);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .cyber-result mark {
+            background: rgba(255, 0, 110, 0.2);
+            color: #ff006e;
+            padding: 2px 4px;
+            border: 1px solid #ff006e;
+            font-weight: 600;
+            box-shadow: 0 0 5px rgba(255, 0, 110, 0.3);
+        }
+
+        /* THEME 7: MATERIAL DESIGN */
+        .material-demo {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%) !important;
+        }
+
+        .material-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .material-input-wrapper {
+            width: 100%;
+            position: relative;
+        }
+
+        .material-input {
+            width: 100%;
+            padding: 20px 16px 8px 48px;
+            background: #fff;
+            border: none;
+            border-bottom: 2px solid #1976D2;
+            border-radius: 4px 4px 0 0;
+            color: #333;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .material-label {
+            position: absolute;
+            left: 48px;
+            top: 20px;
+            color: #999;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .material-input:focus {
+            border-bottom-color: #2196F3;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .material-input:focus~.material-label,
+        .material-input:not(:placeholder-shown)~.material-label {
+            top: 4px;
+            font-size: 12px;
+            color: #2196F3;
+        }
+
+        .material-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 20px;
+        }
+
+        .material-loader {
+            margin-top: 20px;
+            padding: 14px 28px;
+            background: #fff;
+            border-radius: 4px;
+            color: #1976D2;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .material-loader::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 3px solid #E3F2FD;
+            border-top-color: #2196F3;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .material-results {
+            width: 100%;
+            margin-top: 20px;
+            background: #fff;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .material-results-header {
+            padding: 16px 20px;
+            background: #F5F5F5;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .material-results-header p {
+            margin: 0;
+            color: #1976D2;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .material-results-list {
+            padding: 0;
+        }
+
+        .material-result {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .material-result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #2196F3;
+            transform: scaleY(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .material-result:hover {
+            background: #f5f5f5;
+        }
+
+        .material-result:hover::before {
+            transform: scaleY(1);
+        }
+
+        .material-result:last-child {
+            border-bottom: none;
+        }
+
+        .material-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .material-result-title a {
+            color: #1976D2;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .material-result-title a:hover {
+            color: #2196F3;
+        }
+
+        .material-result-excerpt {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .material-result mark {
+            background: #E3F2FD;
+            color: #1976D2;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-weight: 500;
+        }
+
+        /* THEME 8: RETRO TERMINAL */
+        .retro-demo {
+            background: #000 !important;
+        }
+
+        .retro-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .retro-prompt {
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .retro-input-wrapper {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .retro-prefix {
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .retro-input {
+            flex: 1;
+            padding: 12px;
+            background: #000;
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: all 0.1s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        .retro-input::placeholder {
+            color: rgba(0, 255, 0, 0.5);
+        }
+
+        .retro-input:focus {
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .retro-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: #0f0;
+            animation: blink 1s infinite;
+        }
+
+        .retro-loader {
+            margin-top: 16px;
+            padding: 12px;
+            color: #0f0;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .retro-loader::before {
+            content: '[';
+        }
+
+        .retro-loader::after {
+            content: ']';
+        }
+
+        .retro-loader-bar {
+            width: 100px;
+            height: 16px;
+            border: 1px solid #0f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .retro-loader-fill {
+            height: 100%;
+            background: #0f0;
+            animation: loadBar 2s ease-in-out infinite;
+        }
+
+        .retro-results {
+            width: 100%;
+            margin-top: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .retro-results-header {
+            padding: 12px;
+            border: 2px solid #0f0;
+            margin-bottom: 8px;
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .retro-results-header p {
+            margin: 0;
+            color: #0f0;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+        }
+
+        .retro-results-header p::before {
+            content: '[ ';
+        }
+
+        .retro-results-header p::after {
+            content: ' ]';
+        }
+
+        .retro-results-list {
+            padding: 0;
+        }
+
+        .retro-result {
+            padding: 16px 12px;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .retro-result::before {
+            content: '> ';
+            color: #0f0;
+            font-weight: bold;
+        }
+
+        .retro-result:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+            padding-left: 16px;
+        }
+
+        .retro-result-title {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .retro-result-title a {
+            color: #0f0;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .retro-result-title a:hover {
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .retro-result-excerpt {
+            margin: 0;
+            color: rgba(0, 255, 0, 0.8);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .retro-result mark {
+            background: rgba(0, 255, 0, 0.2);
+            color: #0f0;
+            padding: 0 4px;
+            border: 1px solid #0f0;
+            font-weight: 600;
+        }
+
+        /* THEME 9: BUBBLE MODERN */
+        .bubble-demo {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
+        }
+
+        .bubble-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .bubble-input-wrapper {
+            width: 100%;
+            position: relative;
+        }
+
+        .bubble-input {
+            width: 100%;
+            padding: 20px 60px 20px 24px;
+            background: #fff;
+            border: none;
+            border-radius: 50px;
+            color: #333;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .bubble-input::placeholder {
+            color: #999;
+        }
+
+        .bubble-input:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .bubble-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(250, 112, 154, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .bubble-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(250, 112, 154, 0.6);
+        }
+
+        .bubble-loader {
+            margin-top: 20px;
+            padding: 16px 32px;
+            background: #fff;
+            border-radius: 50px;
+            color: #fa709a;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .bubble-loader::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #fa709a;
+            border-radius: 50%;
+            animation: bubble 1.4s ease-in-out infinite;
+            box-shadow: 16px 0 0 #fee140, 32px 0 0 #fa709a;
+        }
+
+        .bubble-results {
+            width: 100%;
+            margin-top: 20px;
+            background: #fff;
+            border-radius: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .bubble-results-header {
+            padding: 20px 28px;
+            background: linear-gradient(135deg, rgba(250, 112, 154, 0.1) 0%, rgba(254, 225, 64, 0.1) 100%);
+            border-radius: 30px 30px 0 0;
+            border-bottom: 2px solid #f5f5f5;
+        }
+
+        .bubble-results-header p {
+            margin: 0;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bubble-results-list {
+            padding: 8px 0;
+        }
+
+        .bubble-result {
+            padding: 20px 28px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .bubble-result:hover {
+            background: linear-gradient(135deg, rgba(250, 112, 154, 0.1) 0%, rgba(254, 225, 64, 0.1) 100%);
+            padding-left: 36px;
+        }
+
+        .bubble-result::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .bubble-result:hover::before {
+            opacity: 1;
+        }
+
+        .bubble-result-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .bubble-result-title a {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .bubble-result-title a:hover {
+            background: linear-gradient(135deg, #fee140 0%, #fa709a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bubble-result-excerpt {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .bubble-result mark {
+            background: linear-gradient(135deg, rgba(250, 112, 154, 0.2) 0%, rgba(254, 225, 64, 0.2) 100%);
+            color: #fa709a;
+            padding: 3px 6px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        /* THEME 10: DARK PROFESSIONAL */
+        .dark-demo {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+        }
+
+        .dark-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .dark-input-wrapper {
+            width: 100%;
+            position: relative;
+        }
+
+        .dark-input {
+            width: 100%;
+            padding: 18px 24px 18px 56px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .dark-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .dark-input:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .dark-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+        }
+
+        .dark-loader {
+            margin-top: 20px;
+            padding: 14px 28px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dark-loader::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .dark-results {
+            width: 100%;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .dark-results-header {
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .dark-results-header p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dark-results-list {
+            padding: 8px 0;
+        }
+
+        .dark-result {
+            padding: 18px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dark-result::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .dark-result:hover {
+            background: rgba(255, 255, 255, 0.08);
+            padding-left: 32px;
+        }
+
+        .dark-result:hover::before {
+            display: block;
+            width: 8px;
+            height: 8px;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+        }
+
+        .dark-result:last-child {
+            border-bottom: none;
+        }
+
+        .dark-result-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .dark-result-title a {
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .dark-result-title a:hover {
+            color: #667eea;
+        }
+
+        .dark-result-excerpt {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .dark-result mark {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        /* ANIMATIONS */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes expandLine {
+
+            0%,
+            100% {
+                width: 20px;
+            }
+
+            50% {
+                width: 40px;
+            }
+        }
+
+        @keyframes glitch {
+
+            0%,
+            100% {
+                text-shadow: 2px 2px #00d9ff, -2px -2px #ff006e;
+            }
+
+            25% {
+                text-shadow: -2px 2px #00d9ff, 2px -2px #ff006e;
+            }
+
+            50% {
+                text-shadow: 2px -2px #00d9ff, -2px 2px #ff006e;
+            }
+
+            75% {
+                text-shadow: -2px -2px #00d9ff, 2px 2px #ff006e;
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            50%,
+            100% {
+                opacity: 1;
+            }
+
+            25%,
+            75% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes loadBar {
+            0% {
+                width: 0%;
+            }
+
+            50% {
+                width: 100%;
+            }
+
+            100% {
+                width: 0%;
+            }
+        }
+
+        @keyframes bubble {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Scrollbar Styles */
+        .glass-results::-webkit-scrollbar,
+        .neon-results::-webkit-scrollbar,
+        .gradient-results::-webkit-scrollbar,
+        .minimal-results::-webkit-scrollbar,
+        .neuro-results::-webkit-scrollbar,
+        .cyber-results::-webkit-scrollbar,
+        .material-results::-webkit-scrollbar,
+        .retro-results::-webkit-scrollbar,
+        .bubble-results::-webkit-scrollbar,
+        .dark-results::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .glass-results::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-results::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .neon-results::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        .neon-results::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- THEME 1: GLASSMORPHISM -->
+    <div class="theme-section">
+        <h2 class="theme-title">1. Glassmorphism Search</h2>
+        <div class="demo-container">
+            <div class="glass-container">
+                <input class="glass-input" type="text" placeholder="Foxin Search...">
+                <div class="glass-loader" style="display: none;">Searching...</div>
+                <div class="glass-results">
+                    <div class="glass-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="glass-results-list">
+                        <div class="glass-result">
+                            <h3 class="glass-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="glass-result-excerpt">Welcome to <mark>Ether</mark>eal. <mark>Ether</mark>eal is a
+                                stunning Jekyll theme featuring fluid gradients, glass morphism effects, and beautiful
+                                typography...</p>
+                        </div>
+                        <div class="glass-result">
+                            <h3 class="glass-result-title">
+                                <a href="#"><mark>Ether</mark>eal Jekyll Theme readme</a>
+                            </h3>
+                            <p class="glass-result-excerpt"><mark>Ether</mark>eal Jekyll Theme - A stunning, modern
+                                Jekyll theme with cosmic vibes and powerful features...</p>
+                        </div>
+                        <div class="glass-result">
+                            <h3 class="glass-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme User Guide</a>
+                            </h3>
+                            <p class="glass-result-excerpt"><mark>Ether</mark>eal Theme User Guide - Welcome to the
+                                complete guide for the <mark>Ether</mark>eal theme with liquid gradients...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 2: NEON GLOW -->
+    <div class="theme-section">
+        <h2 class="theme-title">2. Neon Glow Search</h2>
+        <div class="demo-container" style="background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);">
+            <div class="neon-container">
+                <input class="neon-input" type="text" placeholder="Foxin Search...">
+                <div class="neon-loader" style="display: none;">Searching...</div>
+                <div class="neon-results">
+                    <div class="neon-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="neon-results-list">
+                        <div class="neon-result">
+                            <h3 class="neon-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="neon-result-excerpt">Welcome to <mark>Ether</mark>eal. <mark>Ether</mark>eal is a
+                                stunning Jekyll theme featuring fluid gradients...</p>
+                        </div>
+                        <div class="neon-result">
+                            <h3 class="neon-result-title">
+                                <a href="#"><mark>Ether</mark>eal Jekyll Theme readme</a>
+                            </h3>
+                            <p class="neon-result-excerpt"><mark>Ether</mark>eal Jekyll Theme - A stunning, modern
+                                Jekyll theme with cosmic vibes...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 3: GRADIENT MODERN -->
+    <div class="theme-section">
+        <h2 class="theme-title">3. Gradient Modern Search</h2>
+        <div class="demo-container">
+            <div class="gradient-container">
+                <div class="gradient-input-wrapper">
+                    <div class="gradient-icon">🔍</div>
+                    <input class="gradient-input" type="text" placeholder="Foxin Search...">
+                </div>
+                <div class="gradient-loader" style="display: none;">Searching...</div>
+                <div class="gradient-results">
+                    <div class="gradient-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="gradient-results-list">
+                        <div class="gradient-result">
+                            <h3 class="gradient-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="gradient-result-excerpt">Welcome to <mark>Ether</mark>eal. <mark>Ether</mark>eal
+                                is a stunning Jekyll theme...</p>
+                        </div>
+                        <div class="gradient-result">
+                            <h3 class="gradient-result-title">
+                                <a href="#">Real-world Examples</a>
+                            </h3>
+                            <p class="gradient-result-excerpt">See how <mark>Ether</mark>eal can be used to create
+                                beautiful documentation...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 4: MINIMAL ELEGANT -->
+    <div class="theme-section">
+        <h2 class="theme-title">4. Minimal Elegant Search</h2>
+        <div class="demo-container" style="background: linear-gradient(135deg, #434343 0%, #000000 100%);">
+            <div class="minimal-container">
+                <input class="minimal-input" type="text" placeholder="Foxin Search...">
+                <div class="minimal-loader" style="display: none;">Searching</div>
+                <div class="minimal-results">
+                    <div class="minimal-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="minimal-results-list">
+                        <div class="minimal-result">
+                            <h3 class="minimal-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="minimal-result-excerpt">Welcome to <mark>Ether</mark>eal featuring fluid gradients
+                                and glass morphism...</p>
+                        </div>
+                        <div class="minimal-result">
+                            <h3 class="minimal-result-title">
+                                <a href="#">Callouts</a>
+                            </h3>
+                            <p class="minimal-result-excerpt">Callouts help highlight important information in your
+                                content...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 5: NEUMORPHISM -->
+    <div class="theme-section">
+        <h2 class="theme-title">5. Neumorphism Search</h2>
+        <div class="demo-container neuro-demo">
+            <div class="neuro-container">
+                <input class="neuro-input" type="text" placeholder="Foxin Search...">
+                <div class="neuro-loader" style="display: none;">Searching...</div>
+                <div class="neuro-results">
+                    <div class="neuro-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="neuro-results-list">
+                        <div class="neuro-result">
+                            <h3 class="neuro-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="neuro-result-excerpt">Welcome to <mark>Ether</mark>eal - a stunning theme with
+                                fluid gradients...</p>
+                        </div>
+                        <div class="neuro-result">
+                            <h3 class="neuro-result-title">
+                                <a href="#">User Guide</a>
+                            </h3>
+                            <p class="neuro-result-excerpt">Complete guide for the <mark>Ether</mark>eal theme with
+                                liquid gradients...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 6: CYBERPUNK -->
+    <div class="theme-section">
+        <h2 class="theme-title">6. Cyberpunk Search</h2>
+        <div class="demo-container cyber-demo">
+            <div class="cyber-container">
+                <div class="cyber-input-wrapper">
+                    <div class="cyber-corner cyber-corner-tl"></div>
+                    <div class="cyber-corner cyber-corner-tr"></div>
+                    <div class="cyber-corner cyber-corner-bl"></div>
+                    <div class="cyber-corner cyber-corner-br"></div>
+                    <div class="cyber-glitch">⚡</div>
+                    <input class="cyber-input" type="text" placeholder="FOXIN_SEARCH...">
+                </div>
+                <div class="cyber-loader" style="display: none;">SEARCHING...</div>
+                <div class="cyber-results">
+                    <div class="cyber-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="cyber-results-list">
+                        <div class="cyber-result">
+                            <h3 class="cyber-result-title">
+                                <a href="#"><mark>ETHER</mark>EAL_THEME_DOCUMENTATION</a>
+                            </h3>
+                            <p class="cyber-result-excerpt">WELCOME_TO_<mark>ETHER</mark>EAL > STUNNING_JEKYLL_THEME...
+                            </p>
+                        </div>
+                        <div class="cyber-result">
+                            <h3 class="cyber-result-title">
+                                <a href="#">ROGUE_CODE_BLOCKS</a>
+                            </h3>
+                            <p class="cyber-result-excerpt">CODE_SNIPPETS_NOT_WRAPPED_IN_BLOCKS...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 7: MATERIAL DESIGN -->
+    <div class="theme-section">
+        <h2 class="theme-title">7. Material Design Search</h2>
+        <div class="demo-container material-demo">
+            <div class="material-container">
+                <div class="material-input-wrapper">
+                    <div class="material-icon">🔍</div>
+                    <input class="material-input" type="text" placeholder=" ">
+                    <label class="material-label">Foxin Search</label>
+                </div>
+                <div class="material-loader" style="display: none;">Searching</div>
+                <div class="material-results">
+                    <div class="material-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="material-results-list">
+                        <div class="material-result">
+                            <h3 class="material-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="material-result-excerpt">Welcome to <mark>Ether</mark>eal - featuring fluid
+                                gradients and beautiful typography...</p>
+                        </div>
+                        <div class="material-result">
+                            <h3 class="material-result-title">
+                                <a href="#">Real-world Examples</a>
+                            </h3>
+                            <p class="material-result-excerpt">See how <mark>Ether</mark>eal can be used to create
+                                beautiful documentation...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 8: RETRO TERMINAL -->
+    <div class="theme-section">
+        <h2 class="theme-title">8. Retro Terminal Search</h2>
+        <div class="demo-container retro-demo">
+            <div class="retro-container">
+                <div class="retro-prompt">FOXIN SEARCH SYSTEM v1.0</div>
+                <div class="retro-input-wrapper">
+                    <span class="retro-prefix">$</span>
+                    <input class="retro-input" type="text" placeholder="enter search query...">
+                    <span class="retro-cursor"></span>
+                </div>
+                <div class="retro-loader" style="display: none;">
+                    <div class="retro-loader-bar">
+                        <div class="retro-loader-fill"></div>
+                    </div>
+                    PROCESSING
+                </div>
+                <div class="retro-results">
+                    <div class="retro-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="retro-results-list">
+                        <div class="retro-result">
+                            <h3 class="retro-result-title">
+                                <a href="#"><mark>ether</mark>eal_theme_documentation.txt</a>
+                            </h3>
+                            <p class="retro-result-excerpt">welcome_to_<mark>ether</mark>eal > stunning_jekyll_theme...
+                            </p>
+                        </div>
+                        <div class="retro-result">
+                            <h3 class="retro-result-title">
+                                <a href="#">callouts.txt</a>
+                            </h3>
+                            <p class="retro-result-excerpt">callouts_help_highlight_important_information...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 9: BUBBLE MODERN -->
+    <div class="theme-section">
+        <h2 class="theme-title">9. Bubble Modern Search</h2>
+        <div class="demo-container bubble-demo">
+            <div class="bubble-container">
+                <div class="bubble-input-wrapper">
+                    <input class="bubble-input" type="text" placeholder="Foxin Search...">
+                    <button class="bubble-btn">🔍</button>
+                </div>
+                <div class="bubble-loader" style="display: none;">Searching</div>
+                <div class="bubble-results">
+                    <div class="bubble-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="bubble-results-list">
+                        <div class="bubble-result">
+                            <h3 class="bubble-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="bubble-result-excerpt">Welcome to <mark>Ether</mark>eal - a stunning Jekyll theme
+                                with fluid gradients...</p>
+                        </div>
+                        <div class="bubble-result">
+                            <h3 class="bubble-result-title">
+                                <a href="#"><mark>Ether</mark>eal User Guide</a>
+                            </h3>
+                            <p class="bubble-result-excerpt">Complete guide for the <mark>Ether</mark>eal theme with
+                                glassmorphism effects...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME 10: DARK PROFESSIONAL -->
+    <div class="theme-section">
+        <h2 class="theme-title">10. Dark Professional Search</h2>
+        <div class="demo-container dark-demo">
+            <div class="dark-container">
+                <div class="dark-input-wrapper">
+                    <div class="dark-icon">🔍</div>
+                    <input class="dark-input" type="text" placeholder="Foxin Search...">
+                </div>
+                <div class="dark-loader" style="display: none;">Searching...</div>
+                <div class="dark-results">
+                    <div class="dark-results-header">
+                        <p>Found 6 results</p>
+                    </div>
+                    <div class="dark-results-list">
+                        <div class="dark-result">
+                            <h3 class="dark-result-title">
+                                <a href="#"><mark>Ether</mark>eal Theme Documentation</a>
+                            </h3>
+                            <p class="dark-result-excerpt">Welcome to <mark>Ether</mark>eal - featuring fluid gradients
+                                and glass morphism effects...</p>
+                        </div>
+                        <div class="dark-result">
+                            <h3 class="dark-result-title">
+                                <a href="#">Real-world Examples</a>
+                            </h3>
+                            <p class="dark-result-excerpt">See how <mark>Ether</mark>eal can be used to create beautiful
+                                documentation and blog posts...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
