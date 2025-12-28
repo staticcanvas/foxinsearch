@@ -1,0 +1,273 @@
+/* =========================================
+           7. FOXIN SEARCH STYLES
+           ========================================= */
+:root {
+    --foxin-bg: rgba(255, 255, 255, 0.1);
+    --foxin-border: rgba(255, 255, 255, 0.2);
+    --foxin-text: rgba(255, 255, 255, 0.9);
+    --foxin-accent: var(--accent-cyan);
+    /* Mapped to ShadowCat Theme */
+    --foxin-hover: rgba(6, 182, 212, 0.15);
+    /* Accent cyan glow */
+
+    /* input */
+    --foxin-input-color: #fff;
+    --foxin-input-bg: rgba(255, 255, 255, 0.05);
+    --foxin-input-border: 1px solid rgba(255, 255, 255, 0.2);
+    --foxin-input-placeholder-color: rgba(255, 255, 255, 0.4);
+    --foxin-input-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    --foxin-input-font-size: 16px;
+    --foxin-input-radius: 50px;
+    --foxin-input-focus-bg: rgba(255, 255, 255, 0.1);
+    --foxin-input-focus-border-color: var(--accent-brand);
+    --foxin-input-focus-shadow: 0 0 30px var(--accent-brand-glow);
+    --foxin-input-focus-padding: 12px 32px;
+
+    /* loader */
+    --foxin-loader-bg: rgba(255, 255, 255, 0.05);
+    --foxin-loader-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    --foxin-loader-color: #fff;
+    --foxin-loader-font-size: 14px;
+    --foxin-loader-radius: 50px;
+    --foxin-loader-border: 2px solid rgba(255, 255, 255, 0.3);
+    --foxin-loader-border-top-color: var(--accent-brand);
+
+    /* results */
+    --foxin-results-bg: rgba(15, 23, 42, 0.8);
+    /* Darker backdrop for results */
+    --foxin-results-border: 1px solid rgba(255, 255, 255, 0.1);
+    --foxin-results-scrollbar-color: var(--accent-brand) transparent;
+
+    /* results header */
+    --foxin-results-header-bg: rgba(255, 255, 255, 0.03);
+    --foxin-results-header-border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    --foxin-results-header-color: #fff;
+    --foxin-results-header-font-size: 14px;
+
+    /* result */
+    --foxin-results-border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    --foxin-result-hover-bg: rgba(255, 255, 255, 0.05);
+    --foxin-result-font-size: 1.1rem;
+    --foxin-result-title-color: #fff;
+    --foxin-result-title-hover-color: var(--accent-cyan);
+    --foxin-result-title-hover-text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+
+    /* excerpt */
+    --foxin-result-excerpt-color: rgba(255, 255, 255, 0.6);
+    --foxin-result-excerpt-font-size: 0.9rem;
+    --foxin-result-excerpt-line-height: 1.5;
+
+    /* Highlight color */
+    --foxin-result-highlight-color: var(--accent-cyan);
+    --foxin-result-highlight-bg: rgba(6, 182, 212, 0.2);
+    --foxin-result-highlight-padding: 0 4px;
+    --foxin-result-highlight-radius: 2px;
+    --foxin-result-highlight-font-weight: 600;
+}
+
+/* Keyframes for Foxin Loader */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Modal positioning overrides for Foxin */
+.search-modal.foxin-style {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    top: 5vh;
+    max-width: 90vw;
+}
+
+.foxin-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    overflow: visible;
+    /* changed from hidden to allow shadows */
+}
+
+.foxin-input {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    display: block;
+    padding: 16px 24px;
+    background: var(--foxin-input-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: var(--foxin-input-border);
+    border-radius: var(--foxin-input-radius);
+    color: var(--foxin-input-color);
+    font-size: var(--foxin-input-font-size);
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: var(--foxin-input-shadow);
+    font-family: var(--font-sans);
+}
+
+.foxin-input::placeholder {
+    color: var(--foxin-input-placeholder-color);
+}
+
+.foxin-input:focus {
+    background: var(--foxin-input-focus-bg);
+    border-color: var(--foxin-input-focus-border-color);
+    box-shadow: var(--foxin-input-focus-shadow);
+}
+
+.foxin-loader {
+    width: 100%;
+    max-width: 600px;
+    margin: 16px auto 0;
+    padding: 8px 16px;
+    background: var(--foxin-loader-bg);
+    backdrop-filter: blur(10px);
+    border-radius: var(--foxin-loader-radius);
+    color: var(--foxin-loader-color);
+    font-size: var(--foxin-loader-font-size);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.foxin-loader::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-top-color: var(--foxin-loader-border-top-color);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.foxin-results {
+    max-width: 800px;
+    margin: 24px auto;
+    display: none;
+    /* Toggled via JS */
+    background: var(--foxin-results-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 16px;
+    border: var(--foxin-results-border);
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.foxin-results-header {
+    padding: 12px 24px;
+    border-bottom: var(--foxin-results-header-border-bottom);
+    background: var(--foxin-results-header-bg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.foxin-results-header p {
+    margin: 0;
+    color: var(--foxin-results-header-color);
+    font-size: var(--foxin-results-header-font-size);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.foxin-results-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-brand) rgba(255, 255, 255, 0.05);
+}
+
+.foxin-results-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.foxin-results-list::-webkit-scrollbar-thumb {
+    background: var(--accent-brand);
+    border-radius: 3px;
+}
+
+.foxin-result {
+    padding: 20px 24px;
+    border-bottom: var(--foxin-results-border-bottom);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.foxin-result:hover {
+    background: var(--foxin-result-hover-bg);
+    padding-left: 28px;
+    border-left: 4px solid var(--accent-cyan);
+}
+
+.foxin-result:last-child {
+    border-bottom: none;
+}
+
+.foxin-result-title {
+    margin: 0 0 6px 0;
+    font-size: var(--foxin-result-font-size);
+    font-weight: 600;
+    color: #fff;
+}
+
+.foxin-result-title span {
+    color: var(--accent-cyan);
+}
+
+/* highlight match */
+
+.foxin-result-excerpt {
+    margin: 0;
+    color: var(--foxin-result-excerpt-color);
+    font-size: var(--foxin-result-excerpt-font-size);
+    line-height: var(--foxin-result-excerpt-line-height);
+}
+
+/* Tags */
+.foxin-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+}
+
+.tag-doc {
+    background: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+}
+
+.tag-api {
+    background: rgba(6, 182, 212, 0.2);
+    color: #67e8f9;
+}
+
+.powered-by {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.3);
+    font-family: var(--font-mono);
+}

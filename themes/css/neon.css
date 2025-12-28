@@ -1,0 +1,227 @@
+.foxin-container {
+    width: 80vw;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.foxin-input {
+    width: 280px;
+    max-width: 100%;
+    margin: 0 auto;
+    display: block;
+    padding: 12px 28px;
+    background: #0a0a0a;
+    border: 3px solid #00ff88;
+    border-radius: 12px;
+    color: #00ff88;
+    font-size: 16px;
+    font-family: 'Courier New', monospace;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3), inset 0 0 20px rgba(0, 255, 136, 0.05);
+    text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+}
+
+.foxin-input::placeholder {
+    color: rgba(0, 255, 136, 0.5);
+}
+
+.foxin-input:focus {
+    border-color: #00ffff;
+    box-shadow: 0 0 40px rgba(0, 255, 255, 0.6), inset 0 0 20px rgba(0, 255, 255, 0.1);
+    color: #00ffff;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+}
+
+.foxin-loader {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    background: #0a0a0a;
+    border: 2px solid #ff00ff;
+    border-radius: 8px;
+    color: #ff00ff;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+    text-shadow: 0 0 5px rgba(255, 0, 255, 0.8);
+    z-index: 10;
+}
+
+.foxin-loader::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 0, 255, 0.3);
+    border-top-color: #ff00ff;
+    border-radius: 50%;
+    animation: foxin-spin 0.6s linear infinite;
+    box-shadow: 0 0 10px #ff00ff;
+}
+
+.foxin-results {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    max-width: 80vw;
+    max-height: 80vh;
+    display: none;
+    overflow: hidden;
+    background: #0a0a0a;
+    border: 3px solid #00ff88;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+    z-index: 10;
+}
+
+.foxin-results::-webkit-scrollbar {
+    width: 4px;
+}
+
+.foxin-results::-webkit-scrollbar-thumb {
+    background: #00ff88;
+    border-radius: 4px;
+}
+
+.foxin-results-header {
+    padding: 16px 24px;
+    border-bottom: 2px solid #00ff88;
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.foxin-results-header p {
+    margin: 0;
+    color: #00ff88;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+}
+
+.foxin-results-list {
+    height: 70vh;
+    max-height: 800px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 8px 0;
+}
+
+.foxin-result {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.foxin-result:hover {
+    background: rgba(0, 255, 136, 0.1);
+    text-shadow: 0 0 5px rgba(0, 255, 136, 0.8);
+    box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.1);
+    padding-left: 32px;
+}
+
+.foxin-result:last-child {
+    border-bottom: none;
+}
+
+.foxin-result-title {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.foxin-result-title a {
+    color: #00ff88;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.foxin-result-title a:hover {
+    color: #00ffff;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+}
+
+.foxin-result-excerpt {
+    margin: 0;
+    color: rgba(0, 255, 136, 0.8);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.foxin-result mark {
+    background: rgba(0, 255, 136, 0.2);
+    color: #00ffff;
+    padding: 2px 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    font-weight: 600;
+    box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+}
+
+.foxin-result-category {
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: #ff00ff;
+}
+
+.foxin-result-collection {
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: #00ffff;
+}
+
+.foxin-result-tag-container strong {
+    font-weight: 400;
+    margin-right: 8px;
+    color: #00ff88;
+}
+
+.foxin-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 4px;
+    background: rgba(0, 255, 136, 0.2);
+    color: #00ff88;
+    border: 1px solid #00ff88;
+}
+
+.foxin-results-header .foxin-powered-by-badge {
+    float: right;
+    margin-top: -30px;
+    margin-right: 20px;
+}
+
+.foxin-results-header .foxin-powered-by-badge a {
+    color: #ff00ff;
+    text-decoration: none;
+    font-weight: 600;
+    background-color: rgba(255, 0, 255, 0.1);
+    padding: 4px 8px;
+    border-radius: 12px;
+    border: 1px solid #ff00ff;
+    text-transform: uppercase;
+    font-size: 0.7em;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.3);
+}
+
+@keyframes foxin-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .foxin-input {
+        width: 60vw;
+    }
+}
