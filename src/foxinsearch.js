@@ -45,7 +45,6 @@ class FoxinSearch {
 			collection: options.collection || '',
 			category: options.category || '',
 			searchDataUrl: options.searchDataUrl || '/search.json',
-			category: options.category || '',
 			minSearchLength: options.minSearchLength || 2,
 			maxResults: options.maxResults || 10,
 			highlightTag: options.highlightTag || 'mark',
@@ -629,7 +628,7 @@ class FoxinSearch {
 			term.includes('|')) {
 			term = term.replace(/[.*+?^${}()|[\]\\]/g, ''); // remove special characters for highlighting
 		}
-		const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\\*]/g, '\\$&')})`, 'gi');
+		const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
 		return text.replace(regex, `<${this.config.highlightTag}>$1</${this.config.highlightTag}>`);
 	}
 
@@ -726,7 +725,7 @@ class FoxinSearch {
 	 * Show overlay
 	 */
 	_showOverlay() {
-		let overlay = document.getElementById('foxin-overlay');
+		const overlay = document.getElementById('foxin-overlay');
 			if (overlay) {
 				overlay.style.display = 'block';
 			}
