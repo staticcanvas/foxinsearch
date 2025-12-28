@@ -1,15 +1,18 @@
-# Foxin Search
 
-> Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.
+<div align="center">
+  <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/foxinsearch/dist/png/foxinsearch-128x128.png">
+  <h1><strong>Foxin-Search</strong></h1>
+  <blockquote>Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.</blockquote><br>
+</div>
 
-[![GitLab Tag](https://img.shields.io/gitlab/v/tag/staticcanvas/foxinsearch?logo=gitlab)](https://gitlab.com/staticcanvas/foxinsearch/-/tags)
-[![GitLab Release](https://img.shields.io/gitlab/v/release/staticcanvas/foxinsearch?logo=gitlab)](https://gitlab.com/staticcanvas/foxinsearch/-/releases)
-[![npm version](https://img.shields.io/npm/v/foxin-search.svg?logo=npm)](https://www.npmjs.com/package/foxin-search)
-[![GitLab CI](https://img.shields.io/gitlab/pipeline-status/staticcanvas/foxinsearch?branch=main&logo=gitlab)](https://gitlab.com/staticcanvas/foxinsearch/-/pipelines)
+
+
+
+[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/foxinsearch?style=flat-square&logo=gitlab&labelColor=000087&color=0087ff&logoColor=00ffff)](https://gitlab.com/staticcanvas) [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/foxinsearch?style=flat-square&logo=gitlab&labelColor=000087&color=0087ff&logoColor=00ffff)](https://gitlab.com/staticcanvas) [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/foxinsearch?style=flat-square&logo=gitlab&labelColor=000087&color=0087ff&logoColor=00ffff)](https://gitlab.com/staticcanvas) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch) [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/foxinsearch?style=flat-square&logo=jsr&labelColor=000087&color=0087ff&logoColor=00ffff)](https://jsr.io/%40staticcanvas/foxinsearch) [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/foxinsearch?style=flat-square&logo=jsdelivr&labelColor=000087&color=0087ff&logoColor=00ffff)](https://cdn.jsdelivr.net/package/npm/foxinsearch) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch) [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch) [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch)
 
 ---
 
-## 📋 Table of Contents
+## 📋 **Table of Contents**
 
 - [Features](#-features)
 - [Installation](#-installation)
@@ -23,63 +26,65 @@
 
 ---
 
-## ✨ Features
+## **Features**
+ 
+- ### *Search Functionality*
 
-### 🔍 Search Functionality
+  - Uses **Lunr.js** for full-text search
+  - Filters by **tag**, **category**, **category**, **title**, **excerpt**, **collection**, **nav_enabled**
+  - Real-time search as you type
+  - Configurable minimum search length
+  - Score-based ranking for relevant results
 
-- Uses **Lunr.js** for full-text search
-- Filters by tag and category
-- Real-time search as you type
-- Configurable minimum search length
-- Score-based ranking for relevant results
+- ### *Index Management*
 
-### 📊 Index Management
+  - Displays index count in search input placeholder
+  - Loads search data from JSON file
+  - Builds search index on initialization
+  - Efficient client-side indexing
 
-- Displays index count in search input placeholder
-- Loads search data from JSON file
-- Builds search index on initialization
-- Efficient client-side indexing
+- ### *Result Display
+*
+  - Highlights search terms in results
+  - Shows title, excerpt, category, and tags
+  - Configurable maximum results
+  - Clean, customizable output
 
-### 🎯 Result Display
+- ### *Debug Logging*
 
-- Highlights search terms in results
-- Shows title, excerpt, category, and tags
-- Configurable maximum results
-- Clean, customizable output
+  - Comprehensive console.log statements throughout using custom debug utils
+  - Tracks initialization, search operations, and results
+  - Easy debugging and development
 
-### 🔧 Debug Logging
 
-- Comprehensive console.log statements throughout
-- Tracks initialization, search operations, and results
-- Easy debugging and development
+## **Installation**
 
----
-
-## 📦 Installation
-
-### npm
+### NPM
 
 ```bash
 npm install foxin-search
 ```
 
-### CDN
+### Unpkg CDN
 
 ```html
-<script src="https://unpkg.com/foxin-search/dist/@1.0.0/dist/foxin.min.js"></script>
+<script src="https://unpkg.com/foxinsearch/dist/@1.0.0/dist/foxin.min.js"></script>
 ```
 
-### Jjsdelivr: ***UMD Build***
+### Jjsdelivr: ***UMD|+ESM Build***
 ```html
 <!-- UMD Build -->
-<script src="https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/foxinsearch@1.0.0/dist/foxin.min.js"></script>
 ```
+<script type="module">
+  import Foxin from 'https://cdn.jsdelivr.net/npm/foxinsearch@1.0.0/dist/foxin.esm.js';
+</script>
 
 ### Jjsdelivr
 ```html
 <!-- ESM Build -->
 <script type="module">
-  import Foxin from 'https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.esm.js';
+  import Foxin from 'https://cdn.jsdelivr.net/npm/foxinsearch@1.0.0/dist/foxin.esm.js';
 </script>
 ```
 
@@ -93,60 +98,78 @@ Download the latest release from [GitLab Releases](https://gitlab.com/staticcanv
 
 1. **Include the library:**
 
-```html
-<script src="path/to/foxin.min.js"></script>
-```
+    ```html
+    <script src="path/to/foxin.min.js"></script>
+    ```
 
 2. **Create your HTML structure:**
 
-```html
-<input type="text" id="search-input" placeholder="Search...">
-<div id="search-loader" style="display: none;">Loading...</div>
-<div id="search-results"></div>
-```
+    ```html
+    <!-- FOXIN SEARCH CONTAINER -->
+    <div class="foxin-container" id="foxin-container">
+        <div class="foxin-overlay" id="foxin-overlay"></div>
+        <input class="foxin-input" type="text" id="foxin-input" placeholder="Foxin Search...">
+        <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
+        <div class="foxin-results" id="foxin-results"></div>
+    </div>
+    <!-- FOXIN SEARCH CONTAINER -->
+    ```
 
-3. **Initialize Foxin:**
+1. **Initialize Foxin:**
 
-```js
-const search = new Foxin({
-    searchDataUrl: '/search-data.json',
-    minSearchLength: 2,
-    maxResults: 20
-});
+    ```js
+    // Initialize
+    const foxinSearch = new Foxin({
+        searchDataUrl: 'search.json',
+        minSearchLength: 2,
+        maxResults: 20,
+        highlightTag: 'mark'
+    });
 
-await search.init(
-    '#search-input',
-    '',              // initial search term
-    '',              // filter by tag
-    '',              // filter by category
-    '#search-results',
-    '#search-loader'
-);
-```
+    // Set up search
+    foxinSearch.init(
+        '#foxin-input',     // search input element
+        '',                 // initial search term
+        '',                 // constrain filter by tag
+        '',                 // constrain filter by category  
+        '#foxin-results',   // results output element
+        '#foxin-loader',     // loading indicator element
+        '#foxin-results',   // results output element
+    );
+    ```
 
 ---
 
 ## 📖 Usage
 
-### Basic Example
+### Basic Example minimal defaults
+
+Defaults:
+
+Default constructor options:
+- `searchDataUrl` - `/search-data.json`
+- `minSearchLength` - `2`
+- `maxResults` - `20`
+- `highlightTag` - `mark`
+
+Target HTML structure:
+```html
+<!-- FOXIN SEARCH CONTAINER -->
+<div class="foxin-container" id="foxin-container">
+    <div class="foxin-overlay" id="foxin-overlay"></div>
+    <input class="foxin-input" type="text" id="foxin-input" placeholder="Foxin Search...">
+    <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
+    <div class="foxin-results" id="foxin-results"></div>
+</div>
+<!-- FOXIN SEARCH CONTAINER -->
+```
+Initialize with defaults
 
 ```js
-// Initialize
-const search = new Foxin({
-    searchDataUrl: '/search-data.json',
-    minSearchLength: 2,
-    maxResults: 20
-});
-
+// Initialize with 
+const search = new Foxin();
 // Set up search
-await search.init(
-    '#search-input',     // search input element
-    'javascript',        // initial search term
-    'tutorial',          // filter by tag
-    'programming',       // filter by category  
-    '#search-results',   // results output element
-    '#search-loader'     // loading indicator element
-);
+await search.init();
 ```
 
 ### Advanced Example
@@ -198,7 +221,8 @@ await search.init(
     tag,             // string - filter by tag
     category,        // string - filter by category
     outputElement,   // HTMLElement or selector string
-    loaderElement    // HTMLElement or selector string (optional)
+    loaderElement,    // HTMLElement or selector string (optional)
+    resultsElement   // HTMLElement or selector string (optional)
 );
 ```
 
@@ -208,7 +232,7 @@ await search.init(
 
 ### Methods
 
-#### `init(searchElement, searchTerm, tag, category, outputElement, loaderElement)`
+#### `init(searchElement, searchTerm, tag, category, outputElement, loaderElement, resultsElement)`
 
 Initializes the search functionality and sets up event listeners.
 
@@ -219,6 +243,7 @@ Initializes the search functionality and sets up event listeners.
 - `category` - Filter by category (optional)
 - `outputElement` - Results container element or selector
 - `loaderElement` - Loading indicator element or selector (optional)
+- `resultsElement` - Results container element or selector (optional)
 
 **Returns:** `Promise<void>`
 
@@ -253,13 +278,15 @@ Your search data JSON file should follow this format:
 
 ```json
 [
-  {npm
+  {
     "title": "How to Use JavaScript",
     "content": "Full content text for indexing...",
     "excerpt": "Brief description of the content...",
     "url": "/posts/javascript-guide/",
     "category": "programming",
-    "tags": ["javascript", "tutorial", "beginner"]
+    "tags": ["javascript", "tutorial", "beginner"],
+    "collection": "docs",
+    "nav_enabled" : true
   },
   {
     "title": "Advanced React Patterns",
@@ -267,7 +294,9 @@ Your search data JSON file should follow this format:
     "excerpt": "Learn advanced React patterns...",
     "url": "/posts/react-patterns/",
     "category": "frontend",
-    "tags": ["react", "javascript", "advanced"]
+    "tags": ["react", "javascript", "advanced"],
+    "collection": "docs",
+    "nav_enabled" : true
   }
 ]
 ```
@@ -283,6 +312,8 @@ Your search data JSON file should follow this format:
 
 - `category` - Content category for filtering
 - `tags` - Array of tags for filtering
+- `collection` - Content collection for filtering
+- `search_exclude` - Set to `true` to exclude from search
 
 ---
 
@@ -291,6 +322,8 @@ Your search data JSON file should follow this format:
 ### Jekyll Integration
 
 Create a `search.json` file in your Jekyll site:
+
+> `_data/search.json`
 
 ```go
 ---
@@ -333,9 +366,9 @@ Add HTML pages as well, excluding the search file itself and excluded pages.
     "title": {{ item.title | default: item.name | jsonify }},
     "url": {{ item.url | relative_url | jsonify }},
     "collection": {{ item.collection | default: "pages" | jsonify }},
-    "content": {{ item.content | strip_html | strip_newlines | replace: '\n', ' ' | normalize_whitespace | jsonify }},
+    "excerpt": {{ item.content | strip_html | strip_newlines | replace: '\n', ' ' | normalize_whitespace | jsonify }},
     "tags": {{ item.tags | default: empty | jsonify }},
-    "categories": {{ item.categories | default: empty | jsonify }}
+    "category": {{ item.category | default: empty | jsonify }}
   }{% unless forloop.last %},{% endunless %}
 {%- endfor -%}
 ]
@@ -363,8 +396,8 @@ Create a `search.json` template:
 ```
 
 # TODO
- - Add Lunr * search filter for more results https://lunrjs.com/guides/searching.html#scoring
- - Add Function search to split search content into multiple fields searchterm, tag, category
+ - [ ] Add Lunr * search filter for more results https://lunrjs.com/guides/searching.html#scoring
+ - [ ] Add Function search to split search content into multiple fields searchterm, tag, category
 
 ---
 
