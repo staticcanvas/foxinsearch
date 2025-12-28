@@ -30,6 +30,7 @@ export default [
                 //... NOTE REMOVE IF NOT USING LOGCAD 
                 //    used to ingore packages from cdns or exluded libs
                 logd: 'readonly', 
+                lunr: 'readonly', 
                 //...............................................
                 ...globals.browser,
                 ...globals.node
