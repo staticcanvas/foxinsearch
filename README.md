@@ -1,8 +1,10 @@
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/foxinsearch/dist/png/foxinsearch-128x128.png">
-  <h1><strong>Foxin-Search</strong></h1>
-  <blockquote>Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.</blockquote><br>
+  <h1><strong>FoxinSearch</strong></h1>
+  Lightweight client-side search engine for static sites using <code>Lunr.js</code>. Perfect for <b>Jekyll</b>, <b>Hugo</b>, and other static site generators.
+  <br>
+  <br>
 </div>
 
 
@@ -12,178 +14,188 @@
 
 ---
 
-## 📋 **Table of Contents**
-
-- [Features](#-features)
-- [Installation](#-installation)
-- [Quick Start](#-quick-start)
-- [Usage](#-usage)
-- [Configuration](#-configuration)
-- [API Reference](#-api-reference)
-- [JSON Data Format](#-json-data-format)
-- [Examples](#-examples)
-- [License](#-license)
-
----
-
 ## **Features**
  
-- ### *Search Functionality*
+* ***Search Functionality***
 
   - Uses **Lunr.js** for full-text search
-  - Filters by **tag**, **category**, **category**, **title**, **excerpt**, **collection**, **nav_enabled**
+  - Filters by **tag**, **category**, **title**, **excerpt**, **collection**, **nav_enabled**
   - Real-time search as you type
   - Configurable minimum search length
   - Score-based ranking for relevant results
 
-- ### *Index Management*
+* ***Index Management***
 
   - Displays index count in search input placeholder
   - Loads search data from JSON file
   - Builds search index on initialization
   - Efficient client-side indexing
 
-- ### *Result Display
-*
+* ***Result Display***
+
   - Highlights search terms in results
   - Shows title, excerpt, category, and tags
   - Configurable maximum results
   - Clean, customizable output
 
-- ### *Debug Logging*
+* ***Debug Logging***
 
   - Comprehensive console.log statements throughout using custom debug utils
   - Tracks initialization, search operations, and results
   - Easy debugging and development
 
-
 ## **Installation**
 
-### NPM
-
-```bash
-npm install foxin-search
-```
-
-### Unpkg CDN
-
-```html
-<script src="https://unpkg.com/foxinsearch/dist/@1.0.0/dist/foxin.min.js"></script>
-```
-
-### Jjsdelivr: ***UMD|+ESM Build***
-```html
-<!-- UMD Build -->
-<script src="https://cdn.jsdelivr.net/npm/foxinsearch@1.0.0/dist/foxin.min.js"></script>
-```
-<script type="module">
-  import Foxin from 'https://cdn.jsdelivr.net/npm/foxinsearch@1.0.0/dist/foxin.esm.js';
-</script>
-
-### Jjsdelivr
-```html
-<!-- ESM Build -->
-<script type="module">
-  import Foxin from 'https://cdn.jsdelivr.net/npm/foxinsearch@1.0.0/dist/foxin.esm.js';
-</script>
-```
-
-### Manual
-
-Download the latest release from [GitLab Releases](https://gitlab.com/staticcanvas/foxinsearch/-/releases) and include `dist/foxin.min.js` in your project.
-
----
-
-## 🚀 Quick Start
-
-1. **Include the library:**
-
-    ```html
-    <script src="path/to/foxin.min.js"></script>
+* **CDN**:    
+   - Link from a ***jsdelivr*** CDN
+   - Link from a ***unpkg*** CDN
+      > If you used a `CDN` link, you're good to go! `foxinsearch` will be available in the global scope via `window.foxinsearch` functions available in the global scope in browser environment.
+  
+  - if you use a `CND` with `type=module`:
+    ```javascript
+    import * as foxinsearch from 'https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.js';
+    // foxinsearch is now available in the global scope via `window.foxinsearch`
     ```
 
-2. **Create your HTML structure:**
+* **NPM**: `npm install foxinsearch@latest --save --save-dev`
+    - Add `foxinsearch` as a devDependency and don't forget to add it in your `package.json` dependencies.
+    - Use: 
+      ```javascript
+      import * as foxinsearch from 'foxinsearch';`
+      ```
+>  \
+> **🛑 Requirements**: \
+Node.js for local builds; runs in modern browsers that provide `console`, `localStorage`, and `CustomEvent`.
 
-    ```html
-    <!-- FOXIN SEARCH CONTAINER -->
-    <div class="foxin-container" id="foxin-container">
-        <div class="foxin-overlay" id="foxin-overlay"></div>
-        <input class="foxin-input" type="text" id="foxin-input" placeholder="Foxin Search...">
-        <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
-        <div class="foxin-results" id="foxin-results"></div>
-    </div>
-    <!-- FOXIN SEARCH CONTAINER -->
-    ```
 
-1. **Initialize Foxin:**
+## 🌐 CDNS
 
-    ```js
-    // Initialize
-    const foxinSearch = new Foxin({
-        searchDataUrl: 'search.json',
-        minSearchLength: 2,
-        maxResults: 20,
-        highlightTag: 'mark'
-    });
+Packages are available on ***npm*** by related ***jsdilver*** and unpkg cdns.
 
-    // Set up search
-    foxinSearch.init(
-        '#foxin-input',     // search input element
-        '',                 // initial search term
-        '',                 // constrain filter by tag
-        '',                 // constrain filter by category  
-        '#foxin-results',   // results output element
-        '#foxin-loader',     // loading indicator element
-        '#foxin-results',   // results output element
-    );
-    ```
+| ***JSDELIVR***          | LINK                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| **USD**                 | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.js`         |
+| **USD minified**        | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.min.js`     |
+| **ESM Module**          | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch/+esm'`      |
+| **ESM Module minified** | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.min.js` |
 
----
+| ***UNPKG***             | LINK                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| **USD**                 | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.js`         |
+| **USD minified**        | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.min.js`     |
+| **ESM Module minified** | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.min.js` |
+| **ESM Module**          | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.min.js` |
 
-## 📖 Usage
 
-### Basic Example minimal defaults
+## 🟢 **Quick Start**
 
-Defaults:
+- **Vanilla(`UMD(browser)`)** via `<script src="path|url">` tag: will be available in the global scope via `window.foxinsearch`.
+  ```html
+  <script src="path/to/foxinsearch.js"></script>
+  <!-- or via cdn: jsdelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@0.3.0/dist/foxinsearch.js"></script>
+  <!-- or via cdn: unpkg -->
+  <script src="https://unpkg.com/@staticcanvas/foxinsearch@0.3.0/dist/foxinsearch.js"></script>
+  ```
+  ```javascript
+  // Initialize
+  const foxin = new FoxinSearch({
+      searchElement: '#foxin-input',    // search input element
+      outputElement: '#foxin-results',  // results output element
+      loaderElement: '#foxin-loader',   // loading indicator element
+      searchDataUrl: 'search.json',
+      tag: '',
+      category: '',
+      searchTerm: '',
+      minSearchLength: 1,
+      maxResults: 20,
+      highlightTag: 'mark',
+      poweredbyBadge: true,  // Disable powered by badge
+  });
 
-Default constructor options:
-- `searchDataUrl` - `/search-data.json`
-- `minSearchLength` - `2`
-- `maxResults` - `20`
-- `highlightTag` - `mark`
+  // Set up search
+  foxin.init();
+  ```
 
-Target HTML structure:
-```html
-<!-- FOXIN SEARCH CONTAINER -->
-<div class="foxin-container" id="foxin-container">
-    <div class="foxin-overlay" id="foxin-overlay"></div>
-    <input class="foxin-input" type="text" id="foxin-input" placeholder="Foxin Search...">
-    <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
-    <div class="foxin-results" id="foxin-results"></div>
-</div>
-<!-- FOXIN SEARCH CONTAINER -->
-```
-Initialize with defaults
+- **ESM6 Module(`ESM6(browser)` with `type="module"`)**: import from file or cdn and walla!
+
+  ```javascript
+  import * as foxinsearch from 'path/to/foxinsearch.esm.js';
+  // or
+  import * as foxinsearch from 'https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.js';
+  // or 
+  import * as foxinsearch from 'https://cdn.unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.js';
+
+  // Initialize
+  const foxin = new FoxinSearch({
+      searchElement: '#foxin-input',    // search input element
+      outputElement: '#foxin-results',  // results output element
+      loaderElement: '#foxin-loader',   // loading indicator element
+      searchDataUrl: 'search.json',
+      tag: '',
+      category: '',
+      searchTerm: '',
+      minSearchLength: 1,
+      maxResults: 20,
+      highlightTag: 'mark',
+      poweredbyBadge: true,  // Disable powered by badge
+  });
+
+  // Set up search
+  foxin.init();
+  ```
+
+
+## Usage
+
+### Constructor Defaults
+
+| Default constructor options | Options             | Description                                   |
+| --------------------------- | ------------------- | --------------------------------------------- |
+| searchElement               | `#foxin-input`      | The search input element                      |
+| outputElement               | `#foxin-results`    | The results output element                    |
+| loaderElement               | `#foxin-loader`     | The loading indicator element                 |
+| tag                         | ''                  | default tag to filter by                      |
+| category                    | ''                  | default catagory to filter by                 |
+| collection                  | ''                  | default collection to filder by               |
+| searchTerm                  | ''                  | initial search term                           |
+| searchDataUrl               | `/search-data.json` | url to load search data                       |
+| minSearchLength             | `2`                 | Minimum search string length                  |
+| maxResults                  | `20`                | Maximum number of search results              |  |
+| highlightTag                | `mark`              | HTML tag to use for highlighting search terms |
+| poweredbyBadge              | `true`              | Display powered by badge                      |
+| debug                       | `false`             | Enable debug mode                             |
+
+### Initialize with defaults
 
 ```js
 // Initialize with 
-const search = new Foxin();
+const foxin = new FoxinSearch();
 // Set up search
-await search.init();
+foxin.init();
+// search 
+foxin.search('javascript');
 ```
 
 ### Advanced Example
 
 ```js
-const search = new Foxin({
-    searchDataUrl: '/api/search.json',
-    minSearchLength: 3,
-    maxResults: 50,
-    highlightTag: 'mark'  // Use <strong> instead of <mark>
+const foxin = new FoxinSearch({
+    searchElement: '#foxin-input',    // search input element
+    outputElement: '#foxin-results',  // results output element
+    loaderElement: '#foxin-loader',   // loading indicator element
+    searchDataUrl: 'search.json',
+    tag: '',
+    category: '',
+    searchTerm: '',
+    minSearchLength: 1,
+    maxResults: 20,
+    highlightTag: 'mark',
+    poweredbyBadge: true,  // Disable powered by badge
 });
 
 // Initialize with filters
-await search.init(
+foxin.init(
     '#search-input',
     'react',
     'tutorial',
@@ -199,31 +211,17 @@ search.search('javascript', 'beginner', 'programming');
 search.clear();
 ```
 
----
+### Target HTML structure:
 
-## ⚙️ Configuration
-
-### Constructor Options
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `searchDataUrl` | `string` | `'/search-data.json'` | URL to the JSON file containing search data |
-| `minSearchLength` | `number` | `2` | Minimum characters required before searching |
-| `maxResults` | `number` | `10` | Maximum number of results to display |
-| `highlightTag` | `string` | `'mark'` | HTML tag to use for highlighting search terms |
-
-### Init Parameters
-
-```js
-await search.init(
-    searchElement,    // HTMLElement or selector string
-    searchTerm,       // string - initial search term
-    tag,             // string - filter by tag
-    category,        // string - filter by category
-    outputElement,   // HTMLElement or selector string
-    loaderElement,    // HTMLElement or selector string (optional)
-    resultsElement   // HTMLElement or selector string (optional)
-);
+```html
+<!-- FOXIN SEARCH CONTAINER -->
+<div class="foxin-container" id="foxin-container">
+    <div class="foxin-overlay" id="foxin-overlay"></div>
+    <input class="foxin-input" type="text" id="foxin-input" placeholder="Foxin Search...">
+    <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
+    <div class="foxin-results" id="foxin-results"></div>
+</div>
+<!-- FOXIN SEARCH CONTAINER -->
 ```
 
 ---
@@ -232,11 +230,18 @@ await search.init(
 
 ### Methods
 
-#### `init(searchElement, searchTerm, tag, category, outputElement, loaderElement, resultsElement)`
+#### `constructor( {options} )`
 
-Initializes the search functionality and sets up event listeners.
+Initializes the search functionality and sets up event listeners, loading the search data from the specified URL.
+
+> !TODO: move init method to constructor allowing single line initialization 
 
 **Parameters:**
+- `loaderElement` - Loading indicator element or selector
+- `outputElement` - Results container element or selector
+- `inputElement` - Search input element or selector
+- `minSearchLength` - Minimum search string length
+- `searchDataUrl` - URL to load search data
 - `searchElement` - Search input element or selector
 - `searchTerm` - Initial search term (optional)
 - `tag` - Filter by tag (optional)
@@ -395,9 +400,15 @@ Create a `search.json` template:
 {{- $list | jsonify -}}
 ```
 
-# TODO
- - [ ] Add Lunr * search filter for more results https://lunrjs.com/guides/searching.html#scoring
- - [ ] Add Function search to split search content into multiple fields searchterm, tag, category
+# Roadmap
+
+## TODO TASKS:
+ - [x] Add Lunr * search filter for more results https://lunrjs.com/guides/searching.html#scoring
+ - [x] Add Function search to split search content into multiple fields searchterm, tag, category
+ - [ ] move init method to constuctor for cleaner code
+ - [ ] add themes to foxinsearch package for auto cdn support
+ - [ ] refactory code for better maintainability and usability make all constuctor options optional and all constructor methods pull from options object with is auto populated on constructor call
+ - [ ] add logcad for foxinsearch console log output and debugging, also add helper function to use console.log if logcad is not available, just incase logcad is not needed etc.
 
 ---
 
