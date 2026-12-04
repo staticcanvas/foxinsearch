@@ -21,3 +21,13 @@
 ### Changed
 
 - Adopt GitHub Actions and standardize project scripts. ([6dc9f79](https://github.com/staticcanvas/foxinsearch/commit/6dc9f79d142936346a1d6e026ef86b173e5a9c91))
+
+<!-- rivet:release-notes:start -->
+
+Generated from `v0.3.1..HEAD` for Foxinsearch `0.4.0`.
+
+### Changed
+
+- Prepare Foxinsearch 0.4.0. ([ec3b4f5](https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23))
+
+<!-- rivet:release-notes:end -->

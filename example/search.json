@@ -1,0 +1,106 @@
+[
+    {
+        "title": "Callouts",
+        "url": "/docs/callouts/",
+        "collection": "docs",
+        "content": "CalloutsCallouts help highlight important information in your content. Ethereal provides several styles of callouts.Basic UsageNote Callout This is a note callout. Use it for general information.&gt; This is a note callout. Use it for general information.{: .callout .note .fs-20}Warning Callout This is a warning callout. Use it for important warnings. Multiple paragraphs are supported.&gt; This is a warning callout. Use it for important warnings. \\{: .callout .warn}info Callout This is a tip callout. Use it for helpful tips and tricks.&gt; This is a tip callout. Use it for helpful tips and tricks.{: .callout .info}Advanced UsageInclude-based Callouts Note with Title This is a note callout created using an include. &lt;!-- Custom Callout Component --&gt;&lt;div class=\"callout callout-note\"&gt; &lt;h4 class=\"callout-title\"&gt;Note with Title&lt;/h4&gt; &lt;div class=\"callout-content\"&gt; &lt;p&gt;This is a note callout created using an include.&lt;/p&gt; &lt;/div&gt;&lt;/div&gt;Custom Icons This is a callout with a custom icon 🎨&gt; This is a callout with a custom icon 🎨{: .note .with-icon}Gradient Callouts This callout features a gradient background&gt; This callout features a gradient background{: .note .gradient}",
+        "tags": ["callout"],
+        "category": "examples"
+    },
+    {
+        "title": "Ethereal Theme Documentation",
+        "url": "/docs/documentation/",
+        "collection": "docs",
+        "content": "Welcome to Ethereal Ethereal is a stunning Jekyll theme featuring fluid gradients, glass morphism effects, and beautiful typography. This documentation will help you get started with the theme and explore its features.Quick Start Add this line to your Jekyll site’s Gemfile: gem \"ethereal-theme\" Add this line to your Jekyll site’s _config.yml: theme: ethereal-theme Run: bundle install Features 🎨 12 synchronized radial gradients 🌓 Light/Dark mode support 📱 Fully responsive design 📖 Table of contents 🎯 Custom callouts ⚡ Performance optimized 🧮 Math equation support 🎭 Beautiful animationsNext Steps Explore Layouts See Callout Examples View Markdown Features Real-world Examples",
+        "tags": ["tutorials", "jekyll", "markdown"],
+        "category": "markdown"
+    },
+    {
+        "title": "Home",
+        "url": "/docs/index/",
+        "collection": "docs",
+        "content": "Test data random ",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Markdown Guide",
+        "url": "/docs/markdown/",
+        "collection": "docs",
+        "content": "Markdown GuideBasic TypographyRegular paragraph text looks like this. You can make text bold, italic, or both.You can also use inline code or add links.HeadersHeader 1 {: .gradient-text}Header 2Header 3Header 4Header 5Header 6ListsUnordered Lists Item 1 Item 2 Nested item 2.1 Nested item 2.2 Item 3Ordered Lists First item Second item Nested item 2.1 Nested item 2.2 Third itemBlockquotes This is a basic blockquote It can span multiple lines This is a note blockquote This is a warning blockquoteCode Blocksfunction hello() { console.log(\"Hello, Ethereal!\");}Tables Header 1 Header 2 Header 3 Cell 1 Cell 2 Cell 3 Cell 4 Cell 5 Cell 6 Task Lists Completed task Incomplete task Another completed taskMathematical EquationsInline math: $E = mc^2$Block math:\\[\\begin{aligned}\\frac{\\partial f}{\\partial x} &amp;= 2x \\\\\\frac{\\partial f}{\\partial y} &amp;= 2y\\end{aligned}\\]Custom ElementsBadgesThis is a badge {: .badge}Success badge {: .badge .success}Warning badge {: .badge .warning}Error badge {: .badge .error}CardsThis is a card containerThis is a gradient card containerKeyboard KeysPress Ctrl + C to copyHighlighted TextThis text has a highlight effectThis text has a gradient highlight effectExtended FeaturesDetails/SummaryClick to expandThis content is hidden by default but can be revealed by clicking.FootnotesHere’s a sentence with a footnote1.AbbreviationsHTML is amazing.*[HTML]: HyperText Markup LanguageCustom Containers:::noteThis is a note container::::::warningThis is a warning container::::::tipThis is a tip container::: This is the footnote content. &#8617;",
+        "tags": "markdown",
+        "category": "code"
+    },
+    {
+        "title": "Real-world Examples",
+        "url": "/docs/real-world-examples/",
+        "collection": "docs",
+        "content": "Real-world ExamplesSee how Ethereal can be used to create beautiful documentation, blog posts, and more.Documentation ExampleAPI Documentation// This is a code examplefunction authenticate(apiKey) { return fetch('/api/auth', { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}` } });} Important: Always keep your API keys secure!Configuration GuideHere’s an example configuration file:theme: etherealfeatures: dark_mode: true animations: true toc: truecolors: primary: \"#ff6b9d\" secondary: \"#6b9dff\"Blog Post ExampleThe Future of Web DesignWeb design is evolving rapidly. With new technologies like CSS Grid, Container Queries, and View Transitions API, we’re entering a new era of possibilities.Technical Article ExampleUnderstanding Async/AwaitLet’s explore how async/await works in JavaScript:async function fetchData() { try { const response = await fetch('/api/data'); const data = await response.json(); return data; } catch (error) { console.error('Error:', error); }} Operation Sync Async Network Blocks Non-blocking File I/O Blocks Non-blocking CPU Tasks Blocks Depends Landing Page ExampleTransform Your SiteCreate stunning websites with Ethereal’s powerful features.Get StartedLearn MoreFeature CardsResponsive DesignPerfect on all devicesDark ModeAutomatic theme switchingPerformanceLightning-fast loading",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Rogue Code Blocks",
+        "url": "/docs/rogue-code-blocks/",
+        "collection": "docs",
+        "content": "Rogue Code BlocksRogue code blocks are code snippets that are not wrapped in a code block. They look like this:echo \"Hello, world!\"You can use them to highlight important information in your content.Basic Usageecho \"Hello, world!\"Syntax HighlightingJavascriptconst sidebarToggle = document.getElementById('sidebarToggle');// Sidebar togglesidebarToggle.addEventListener('click', () =&gt; { if (window.innerWidth &lt;= 1024) { sidebar.classList.toggle('visible'); overlay.classList.toggle('active'); } else { sidebar.classList.toggle('hidden'); mainWrapper.classList.toggle('sidebar-hidden'); }});Powershell$path = 'C:\\Users\\username\\Documents'get-childitem -path $path | select fullname, name, length, lastwritetimeYAMLtitle: Ethereal Themedescription: A stunning, modern Jekyll theme with cosmic vibes and powerful features.theme: ethereal-themeauthor: sgkenssettings: sidebar: true toc: true bg-cosmic: trueJSON{ \"title\": \"Ethereal Theme\", \"description\": \"A stunning, modern Jekyll theme with cosmic vibes and powerful features.\", \"theme\": \"ethereal-theme\", \"author\": \"sgkens\", \"settings\": { \"sidebar\": true, \"toc\": true, \"bg-cosmic\": true }}HTML&lt;!DOCTYPE html&gt;&lt;html lang=\"en\"&gt;&lt;head&gt; &lt;meta charset=\"UTF-8\"&gt; &lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"&gt; &lt;title&gt;Ethereal Theme&lt;/title&gt;&lt;/head&gt;&lt;body&gt; &lt;h1&gt;Welcome to Ethereal Theme&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Theme Layouts",
+        "url": "/docs/theme-layouts/",
+        "collection": "docs",
+        "content": "Theme LayoutsEthereal comes with several pre-built layouts to suit different content needs.Default LayoutThe base layout that all other layouts inherit from. Includes the header, footer, and basic page structure.---layout: defaulttitle: My Page---Doc LayoutPerfect for documentation pages, featuring a sidebar navigation and table of contents.---layout: doctitle: Documentationtoc: true---Configuration Options toc: true/false - Enable/disable table of contents sidebar: true/false - Enable/disable sidebar nav_order: 1 - Set the navigation order in sidebarPost LayoutDesigned for blog posts and articles.---layout: posttitle: My Blog Postauthor: John Doedate: 2024-01-01category: [tutorials]tags: [getting-started, jekyll]---Featured Image Support---layout: posttitle: Post with Imageimage: /assets/images/featured.jpgimage_caption: \"Featured image caption\"---",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Ethereal Theme User Guide",
+        "url": "/docs/user-guide/",
+        "collection": "docs",
+        "content": "Ethereal Theme User GuideWelcome to the complete guide for the Ethereal theme - a stunning, next-generation Jekyll theme with liquid gradients, glassmorphism effects, and elegant typography.Getting StartedInstallation ℹ️ Prerequisites Ruby 2.7+ Jekyll 4.0+ Bundler Install the theme by adding it to your Gemfile:gem \"ethereal-theme\"Then run:bundle installBasic ConfigurationConfigure your _config.yml:title: \"Your Site Name\"description: \"Your site description\"markdown: kramdownkramdown: input: GFM parse_block_html: true syntax_highlighter: rougetheme: ethereal-theme# Theme settingstheme_settings: features: sidebar_navigation: true table_of_contents: true dark_mode: trueTypography &amp; Font SizesEthereal provides comprehensive typography utilities using IAL (Inline Attribute Lists).Font SizesUse .fs-1 through .fs-15 for different font sizes:This is tiny textThis is small textThis is normal textThis is large textThis is huge textThis is tiny text{: .fs-1}This is huge text{: .fs-12}Font WeightsControl font weight with .fw- classes:Light text (300)Normal text (400)Semibold text (600)Bold text (700)Extra bold text (800)Black text (900)Bold text{: .fw-700}Combining ClassesYou can combine multiple utility classes:Large, bold, centered text with gradientLarge, bold, centered text with gradient{: .fs-10 .fw-900 .text-center .text-gradient-1}Text ColorsStandard ColorsPrimary text colorSecondary text colorTertiary text colorAccent ColorsPink accent textPurple accent textBlue accent textCyan accent textYellow accent textOrange accent textGradient TextBeautiful gradient text effectRainbow gradient textBeautiful gradient text{: .text-gradient-1 .fs-8 .fw-800}Spacing UtilitiesMarginUse .m-, .mt-, .mb-, .ml-, .mr-, .mx-, and .my- with values 0-8:This paragraph has top marginThis paragraph has bottom marginThis paragraph has horizontal marginThis has spacing{: .mt-5 .mb-3}PaddingSame pattern for padding with .p-, .pt-, .pb-, etc:This has paddingThis has padding{: .p-4}CalloutsEthereal provides beautiful callout styles for different message types.Note Callout ℹ️ Important Information This is a note callout with helpful information. Use it to highlight important details your readers should know.&gt; ℹ️ **Important Information**&gt;&gt; Your content here{: .callout .note}Warning Callout ⚠️ Be Careful This is a warning callout. Use it to alert users about potential issues or things they should be cautious about.&gt; ⚠️ **Be Careful**&gt;&gt; Your warning here{: .callout .warn}Info Callout 💡 Helpful Tip This is an info callout perfect for providing additional context or helpful information.&gt; 💡 **Helpful Tip**&gt;&gt; Your info here{: .callout .info}Suggestion Callout ✨ Pro Tip Use suggestion callouts to share best practices, tips, or recommended approaches.&gt; ✨ **Pro Tip**&gt;&gt; Your suggestion here{: .callout .suggestion}Fix Callout 🔧 Solution Use fix callouts to provide solutions to common problems or troubleshooting steps. bundle update &gt; 🔧 **Solution**&gt;&gt; Your fix here{: .callout .fix}Debug Callout 🐛 Debug Information Debug callouts are perfect for technical debugging information or development notes.&gt; 🐛 **Debug Information**&gt;&gt; Your debug info here{: .callout .debug}Compact Callouts 💡 Quick tip: This is a compact callout with less padding&gt; 💡 Quick tip: Compact callout{: .callout .info .compact}Code BlocksEthereal features beautiful syntax highlighting with the Rouge highlighter.Inline CodeUse inline code for short code snippets within text.Use `inline code` for snippetsCode BlocksRubyclass EtherealTheme def initialize @name = \"Ethereal\" @version = \"1.0.0\" end def render puts \"Rendering #{@name} theme\" endendtheme = EtherealTheme.newtheme.renderJavaScriptconst etherealTheme = { name: 'Ethereal', version: '1.0.0', initialize() { console.log('Initializing theme'); this.setupGradients(); this.enableDarkMode(); }, setupGradients() { const orbs = document.querySelectorAll('.gradient-orb'); orbs.forEach(orb =&gt; { orb.classList.add('animated'); }); }};etherealTheme.initialize();Pythonclass EtherealTheme: def __init__(self): self.name = \"Ethereal\" self.version = \"1.0.0\" self.features = ['gradients', 'dark-mode', 'glassmorphism'] def render(self): print(f\"Rendering {self.name} v{self.version}\") for feature in self.features: print(f\"- {feature}\")theme = EtherealTheme()theme.render()CSS.ethereal-element { background: linear-gradient(135deg, #ff6b9d, #c06bff); backdrop-filter: blur(30px); border-radius: 16px; box-shadow: 0 8px 32px rgba(192, 107, 255, 0.4); transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);}.ethereal-element:hover { transform: translateY(-4px); box-shadow: 0 12px 48px rgba(192, 107, 255, 0.6);}Layout ComponentsFlexbox UtilitiesCreate flexible layouts with flexbox utilities: Left content Center content Right content&lt;div class=\"d-flex justify-between align-center\" markdown=\"1\"&gt;content here&lt;/div&gt;Grid Layouts Item 1 Item 2 Item 3Special EffectsGlassmorphismApply glassmorphism effect:This has a glass effectcontent with glass effect{: .glass .p-4 .rounded-lg}ShadowsNo shadowSmall shadowMedium shadowLarge shadowGlow shadow (purple)Glowing element{: .shadow-glow-purple .p-4 .rounded}Borders &amp; Rounded CornersSmall rounded cornersMedium rounded cornersLarge rounded cornersExtra large rounded cornersRounded element{: .rounded-lg .border}TablesEthereal automatically styles tables beautifully: Feature Description Status Gradients 12 animated radial gradients ✅ Complete Dark Mode Beautiful light/dark themes ✅ Complete Typography 15 font sizes, 9 weights ✅ Complete Callouts 6 callout styles ✅ Complete Syntax Rouge highlighting ✅ Complete | Header 1 | Header 2 || -------- | -------- || Cell 1 | Cell 2 |ListsUnordered Lists Feature one with excellent support Feature two with amazing functionality Nested feature A Nested feature B Deep nested feature Feature three with beautiful designOrdered Lists First step in the process Second step with important details Third step to completion Sub-step A Sub-step B Final stepTask Lists Completed task Another completed task Pending task Future task- [x] Done- [ ] TodoImages &amp; FiguresImages are automatically styled with rounded corners and shadows:![Alt text](image.jpg)Or with caption:![Alt text](image.jpg)*Image caption here*Advanced CustomizationCustom Color VariablesOverride theme colors in your custom CSS::root { --accent-1: #your-color; --accent-2: #your-color; --bg-base: #your-color;}Gradient CustomizationAdjust the cosmic gradient background:.gradient-orb { filter: blur(100px); /* More blur */ opacity: 0.3; /* More visible */}Layout AdjustmentsCustomize sidebar and TOC widths::root { --sidebar-width: 300px; --toc-width: 280px;}Tips &amp; Best Practices ✨ Best Practices Use callouts to highlight important information Combine utility classes for custom styling Use gradient text sparingly for impact Keep font sizes consistent within sections Use proper heading hierarchy (H1 → H2 → H3) 💡 Performance Tips Optimize images before uploading Use incremental builds during development Minimize custom CSS overrides Test in both light and dark modes ⚠️ Common Pitfalls Don’t forget to restart Jekyll after _config.yml changes Remember to add {: .class} on a new line after content Use parse_block_html: true for HTML in markdown Test responsive layouts on multiple screen sizes Quick ReferenceFont Sizes.fs-1 (9px) → .fs-15 (64px)Font Weights.fw-300 (light) → .fw-900 (black)Spacing.m-0 → .m-8 | .p-0 → .p-8Colors.text-accent-1 through .text-accent-6.text-gradient-1, .text-gradient-rainbowCallouts.callout .note | .callout .warn | .callout .info.callout .suggestion | .callout .fix | .callout .debugEffects.glass | .shadow-glow-purple | .rounded-lg.hover-lift | .hover-scale | .animated-gradientSupport &amp; Resources 💡 Need Help? 📚 Full Documentation 🐛 Report Issues 💬 Discussions ⭐ Star on GitHub Built with ❤️ by the Ethereal team",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Ethereal Jekyll Theme readme",
+        "url": "/README.html",
+        "collection": "pages",
+        "content": "Ethereal Jekyll ThemeA stunning, modern Jekyll theme with cosmic vibes and powerful features.Features 🌓 Dark/Light mode toggle with persistent preference 📚 Automatic Table of contents generation 🎨 Custom callouts and styling 🧭 Responsive sidebar navigation ✨ Beautiful cosmic background with animated orbs 🎯 Full Kramdown Inline Attribute List support 📱 Mobile-friendly design 🔍 SEO optimized with Jekyll SEO Tag 🗺️ Sitemap generationInstallation Add this line to your Jekyll site’s Gemfile:gem \"ethereal-theme\" Add this line to your Jekyll site’s _config.yml:theme: ethereal-theme Run:bundle installUsageConfigurationEdit your _config.yml:title: Your Site Titledescription: Your site descriptiontheme_settings: # Header Navigation header_nav: - text: Home url: / - text: Documentation url: /docs/ - text: Blog url: /blog/ # Feature Toggles features: table_of_contents: true sidebar_navigation: true custom_callouts: trueLayoutsThree layouts are available: default - Base layout post - Blog post layout doc - Documentation page layoutCustom CalloutsUse callouts in your Markdown:&lt;!-- Custom Callout Component --&gt;&lt;div class=\"callout callout-info\"&gt; &lt;h4 class=\"callout-title\"&gt;Note&lt;/h4&gt; &lt;div class=\"callout-content\"&gt; &lt;p&gt;This is an informative note.&lt;/p&gt; &lt;/div&gt;&lt;/div&gt;Types available: info warning error successKramdown Inline AttributesAdd custom classes to Markdown elements:This is a highlighted paragraph.{: .highlight}&gt; This is a special blockquote.{: .note}Table of contentsEnable TOC in your front matter:---title: My Pagetoc: true---todo IRL callouts info warn suggestion fix workaround fade-in fade-out wave pulse glow font-size font-wight font-family rainbow text gradient text gradient background rainbow background YAML Add Just-The-Ducst Inspired IRL effects and styling callouts Tables of contents innter page vs tocGenerator make configuration in .yml Interduce custom callouts in includes/components/callouts/callout-[type].html Interduce custom components Hero section Features section Layouts default post layout layout with sidebar layout with toc layout with sidebar and toc Add Just-The-Ducst Inspired IRL effects and styling add in new scss file name _utilities.scss Add Markdown Styling for all markdown elements add etheral rouge theme Add glassmorphism effect Add dark mode toggle ISSUE: darkmode theme localstarage prob is not set on site load so first click of dark mode does not work FIX: Set default prob on site load in localstorage Interduce tinymouse breadcrum generator OR: Create custom breadcrum generator with liquid and jekyll DevelopmentTo set up your environment to develop this theme: Clone this repo Run bundle install Run bundle exec jekyll serve Visit http://localhost:4000LicenseThis theme is available as open source under the terms of the MIT License.ContributingBug reports and pull requests are welcome on GitHub at https://github.com/username/ethereal-theme.",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Home",
+        "url": "/",
+        "collection": "pages",
+        "content": "",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Documentation",
+        "url": "/docs/",
+        "collection": "pages",
+        "content": "",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "Blog",
+        "url": "/blog/",
+        "collection": "pages",
+        "content": "",
+        "tags": "",
+        "category": ""
+    },
+    {
+        "title": "About",
+        "url": "/about/",
+        "collection": "pages",
+        "content": "",
+        "tags": "",
+        "category": ""
+    }
+]

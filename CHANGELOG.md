@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+<!-- rivet:changelog:start -->
+
+### Changed
+
+- Prepare Foxinsearch 0.4.0. ([ec3b4f5](https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23))
+
+<!-- rivet:changelog:end -->
+
 ## [0.4.0]
 
 ### Added
@@ -21,10 +31,6 @@
 - Add opt-in styled search diagnostics via a Logcad adapter.
 - Ship the CSS themes in the package and provide ZIP and tar.gz browser downloads.
 
-<!-- rivet:changelog:start -->
-
 ### Changed
 
 - Adopt GitHub Actions and standardize project scripts. ([6dc9f79](https://github.com/staticcanvas/foxinsearch/commit/6dc9f79d142936346a1d6e026ef86b173e5a9c91))
-
-<!-- rivet:changelog:end -->
