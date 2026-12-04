@@ -21,3 +21,10 @@ Thumbs.db
 
 # ignore automator-devops
 automation-devops
+# Hugo build output
+/public/
+/docs/.hugo_build.lock
+/docs/resources/_gen/
+
+/release-assets/
+/example/foxin-built.css

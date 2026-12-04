@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foxin Search Examples</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #121212;
+            padding: 40px 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.2;
+            background: linear-gradient(90deg, #efd5ff 0%, #515ada 100%)
+        }
+        .demo-container {
+            color: #fff;
+        }
+
+        /* THEME 1: foxin morphism */
+    </style>
+    <link rel="stylesheet" href="foxin-built.css">
+    <!-- LUNR JS: Foxinsearch uses lunr.js -->
+    <script src="./lunr.min.js"></script>
+    <script type="text/javascript" src="./foxinsearch.min.js"></script><!--FOXIT-SEARCH JS -->
+</head>
+<body>
+    <div align="center" style="margin: 0 auto; width: 50%;" class="demo-container">
+        <h1 class="typeflow-title" id="typeflow-title">Foxin Search Tester</h1>
+        <p>Try searching for “install” or “index”.</p>
+    </div>
+
+    <!-- FOXIN SEARCH CONTAINER -->
+    <div class="foxin-container" id="foxin-container">
+        <div class="foxin-overlay" id="foxin-overlay"></div>
+        <input class="foxin-input" type="text" id="foxin-input" aria-label="Search the example" placeholder="Foxin Search...">
+        <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
+        <div class="foxin-results" id="foxin-results"></div>
+    </div>
+    <!-- FOXIN SEARCH CONTAINER -->
+
+    <script>
+        // Initialize
+        const foxin = new FoxinSearch({
+            searchElement: '#foxin-input',    // search input element
+            outputElement: '#foxin-results',  // results output element
+            loaderElement: '#foxin-loader',   // loading indicator element
+            searchDataUrl: 'demo-index.json',
+            tag: '',
+            category: '',
+            searchTerm: '',
+            minSearchLength: 1,
+            maxResults: 20,
+            highlightTag: 'mark',
+            poweredbyBadge: true,
+        });
+
+        // Set up search
+        foxin.init();
+    </script>
+    <!--FOXIT SEARCH-->
+
+    <main class="demo-container" style="max-width: 42rem; margin: 3rem auto;">
+        <section id="install">
+            <h2>Install Foxinsearch</h2>
+            <p>Load Lunr, then initialize Foxinsearch with a search input and a results container.</p>
+        </section>
+        <section id="index-format">
+            <h2>Create a search index</h2>
+            <p>Serve a JSON array with the title, content, and URL of each searchable page.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div align="center" style="margin-top: 40px; color: #888;">
+            <p>Examples powered by Foxin Search. <a href="https://github.com/staticcanvas/foxinsearch" style="color: #888;">Learn more</a></p>
+        </div>
+    </footer>
+
+    <div class="background"></div>
+</body>
+</html>

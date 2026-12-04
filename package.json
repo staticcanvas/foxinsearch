@@ -1,6 +1,7 @@
 {
   "name": "@staticcanvas/foxinsearch",
   "version": "0.3.1",
+  "private": true,
   "description": "Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.",
   "license": "MIT",
   "type": "module",
@@ -8,12 +9,17 @@
   "module": "dist/foxinsearch.esm.js",
   "jsdelivr": "dist/foxinsearch.js",
   "unpkg": "dist/foxinsearch.js",
+  "types": "./src/foxinsearch.d.ts",
+  "bin": {
+    "foxinsearch-index": "./tools/build-search-index.mjs"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://gitlab.com/staticcanvas/foxinsearch.git"
+    "url": "git+https://github.com/staticcanvas/foxinsearch.git"
   },
-  "homepage": "https://gitlab.com/staticcanvas/foxinsearch#readme",
+  "homepage": "https://github.com/staticcanvas/foxinsearch#readme",
   "exports": {
+    "types": "./src/foxinsearch.d.ts",
     "import": "./dist/foxinsearch.esm.js"
   },
   "extras": {
@@ -27,9 +33,8 @@
   "author": {
     "name": "Garvey K. Snow",
     "email": "sgkens@gmail.com",
-    "url": "https://gitlab.com/staticcanvas/foxinsearch",
-    "github": "https://github.com/staticcanvas/foxinsearch",
-    "gitlab": "https://gitlab.com/staticcanvas/foxinsearch"
+    "url": "https://github.com/staticcanvas/foxinsearch",
+    "github": "https://github.com/staticcanvas/foxinsearch"
   },
   "keywords": [
     "search",
@@ -44,18 +49,19 @@
   ],
   "scripts": {
     "dev": "vite build --watch",
-    "build": "npm install --package-lock-only && vite build",
-    "lint": "eslint src/**/*.js",
-    "lint:fix": "eslint src/**/*.js --fix",
-    "update:package-lock": "npm install --package-lock-only",
-    "update:npm": "npm install -g npm@latest",
-    "serve:example": "npm run build && shx cp dist/foxinsearch/dist/*.js example/ && shx cp dist/foxinsearch/dist/*.js.map example/ && shx cp themes/css/foxin.css example && http-server example -p 8080",
-    "publish:npm": "npm run lint:fix && npm run build && cd dist/foxinsearch && echo //registry.npmjs.org/:_authToken=${NPM_API_KEY} > .npmrc && npm publish --access public",
-    "publish:jsr": "npm run lint:fix && npm run build && cd dist/foxinsearch && npx jsr publish --allow-dirty"
+    "build": "vite build",
+    "lint": "eslint src/**/*.js tools/*.mjs docs/static/assets/*.js",
+    "lint:fix": "npm run lint -- --fix",
+    "docs:build": "hugo --source docs --gc --minify --cleanDestinationDir",
+    "docs:serve": "hugo server --source docs",
+    "index:build": "node tools/build-search-index.mjs",
+    "serve:example": "npm run build && shx cp dist/foxinsearch/dist/foxinsearch.min.js dist/foxinsearch/dist/foxinsearch.min.js.map node_modules/lunr/lunr.min.js example/ && shx cp themes/css/foxin.css example/foxin-built.css && http-server example -a 127.0.0.1",
+    "release:prepare": "node tools/prepare-release.mjs"
   },
   "files": [
     "dist",
     "src",
+    "tools/build-search-index.mjs",
     "README.md",
     "LICENSE",
     "package.json"
@@ -84,5 +90,8 @@
   "browserslist": [
     "defaults",
     "not ie < 11"
-  ]
+  ],
+  "bugs": {
+    "url": "https://github.com/staticcanvas/foxinsearch/issues"
+  }
 }

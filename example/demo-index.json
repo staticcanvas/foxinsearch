@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Install Foxinsearch",
+    "url": "#install",
+    "content": "Load Lunr, then initialize Foxinsearch with a search input and a results container.",
+    "excerpt": "Add the scripts and page elements."
+  },
+  {
+    "title": "Create a search index",
+    "url": "#index-format",
+    "content": "Serve a JSON array with the title, content, and URL of each searchable page.",
+    "excerpt": "Give Foxinsearch the documents to index."
+  }
+]

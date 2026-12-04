@@ -1,0 +1,31 @@
+baseURL = 'https://staticcanvas.github.io/foxinsearch/'
+locale = 'en-AU'
+title = 'Foxinsearch'
+publishDir = '../public'
+disableKinds = ['taxonomy', 'term']
+
+[params]
+  description = 'Lunr-powered client-side search for static sites.'
+  repository = 'https://github.com/staticcanvas/foxinsearch'
+  npm = 'https://www.npmjs.com/package/@staticcanvas/foxinsearch'
+  jsr = 'https://jsr.io/@staticcanvas/foxinsearch'
+
+[outputs]
+  home = ['html', 'json']
+  page = ['html']
+
+[outputFormats.json]
+  baseName = 'search'
+
+[markup.highlight]
+  noClasses = false
+
+[[module.mounts]]
+  source = 'static'
+  target = 'static'
+[[module.mounts]]
+  source = '../src/foxinsearch.js'
+  target = 'static/assets/foxinsearch.js'
+[[module.mounts]]
+  source = '../node_modules/lunr/lunr.min.js'
+  target = 'static/assets/lunr.min.js'

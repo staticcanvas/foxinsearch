@@ -1,210 +1,41 @@
-# GitLab CI/CD Setup Guide
+# GitHub Actions and release setup
 
-This guide explains how to set up automated building and deployment for the Foxin Search package.
+The [CI workflow](../.github/workflows/ci.yml) builds the npm and JSR staging directory, checks an installed npm tarball, runs a JSR dry run, and builds and validates the Hugo search index. CI uses the lockfile and Node.js 24.18.0. The Hugo build uses 0.171.0 and checks the downloaded archive against Hugo’s published checksum.
 
-## 🚀 Features
+## Triggers
 
-- **Automated Linting**: Runs ESLint on every merge request and main branch
-- **Automated Testing**: Runs Jest tests with coverage reporting
-- **Automated Building**: Builds the package using Rollup
-- **npm Publishing**: Publishes to npm (manual or automatic)
-- **jsDelivr CDN**: Automatically available via jsDelivr after npm publish
-- **GitLab Releases**: Creates releases automatically on tag push
+| Event | What runs |
+| --- | --- |
+| Pull request or push to `develop` | Lint, package and docs checks, and a downloadable build artifact. |
+| Push to `main` | The same checks, followed by a GitHub Pages deployment when the checks pass. |
+| Push of a version tag | The same checks, npm and JSR publishing, and attachment of the verified assets to a GitHub release. |
+| Manual run | Checks only by default. To retry a release, select the existing version tag and set `publish` to true. |
 
-## 📋 Prerequisites
+Release tags must match the npm, npm lockfile, and JSR versions. For example, package version `0.4.0` accepts `v0.4.0-release`, `v0.4.0`, or `0.4.0`. Prerelease versions publish to npm’s `next` tag.
 
-1. **npm Account**: You need an npm account to publish packages
-2. **npm Token**: Generate an npm access token for CI/CD
+## Repository and registry setup
 
-## 🔧 Setup Steps
+1. On GitHub, enable Actions and make **Lint, build and validate** the required check if the branch is protected.
+2. Under **Settings → Pages**, set the build source to **GitHub Actions**. Allow `main` in the `github-pages` environment. The workflow passes the Pages base URL to Hugo and verifies the generated result paths. [GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)
+3. Configure the `release` environment for the intended version tags. On npm, add a GitHub trusted publisher for **staticcanvas/foxinsearch**, workflow **ci.yml**, environment **release**, and allow direct publishing. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+4. In JSR’s package settings, confirm that **staticcanvas/foxinsearch** is linked for OIDC. Set the README source to **Readme** if the package overview should render the published README. [JSR publishing from GitHub Actions](https://jsr.io/docs/publishing-packages#publishing-from-github-actions)
 
-### 1. Create npm Access Token
+The npm publish job skips an existing version when its tarball matches the staged bytes. It publishes only after a 404. A checksum, registry, or authentication error fails the job. JSR’s CLI also skips already published versions. GitHub release retries reuse existing attachments when their bytes match, upload missing attachments, and surface any mismatch.
 
-1. Go to [npmjs.com](https://www.npmjs.com/) and log in
-2. Click on your profile → **Access Tokens**
-3. Click **Generate New Token** → **Automation** (for CI/CD)
-4. Copy the token (you won't see it again!)
+## Local commands
 
-### 2. Add npm Token to GitLab
+Run `npm ci` first. Node.js 24 and Hugo 0.171.0 match the CI setup.
 
-1. Go to your GitLab project
-2. Navigate to **Settings** → **CI/CD** → **Variables**
-3. Click **Add variable**
-4. Set:
-   - **Key**: `NPM_TOKEN`
-   - **Value**: Your npm token (paste it here)
-   - **Type**: Variable
-   - **Protected**: ✅ (recommended)
-   - **Masked**: ✅ (recommended)
-5. Click **Add variable**
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Rebuild the library bundles when source changes. |
+| `npm run build` | Build and stage the publishable package in `dist/foxinsearch/`. |
+| `npm run lint` | Check library source, tools, and docs scripts. |
+| `npm run lint:fix` | Apply ESLint’s supported automatic fixes. |
+| `npm run docs:build` | Generate the Hugo site and `search.json` in `public/`. |
+| `npm run docs:serve` | Serve the Hugo docs with live reload. |
+| `npm run serve:example` | Build and serve the standalone browser example on the first available port starting at 8080. |
+| `npm run index:build -- search.json search-index.json` | Prebuild a Lunr JSON index from a document array. |
+| `npm run release:prepare` | After building, validate the staged package and prepare archives, release notes, and checksums in `release-assets/`. |
 
-### 3. Update package.json
-
-Make sure your `package.json` has:
-- Correct `name` (must match npm package name)
-- Correct `version`
-- `files` array includes all files to publish
-- `repository` URL is correct
-
-### 4. Test the Pipeline
-
-1. Push your code to GitLab
-2. Go to **CI/CD** → **Pipelines**
-3. Watch the pipeline run through:
-   - ✅ lint
-   - ✅ test
-   - ✅ build
-
-## 📦 Publishing to npm
-
-### Manual Publishing
-
-1. Create a git tag:
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-
-2. Go to **CI/CD** → **Pipelines**
-3. Find the pipeline for your tag
-4. Click **Play** button on the `deploy:npm` job
-5. The package will be published to npm
-
-### Automatic Publishing
-
-For semantic version tags (v1.0.0, 1.0.0, etc.), publishing happens automatically:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The pipeline will automatically:
-1. Build the package
-2. Publish to npm
-3. Create a GitLab release
-
-## 🌐 jsDelivr CDN
-
-Once published to npm, your package is automatically available on jsDelivr:
-
-### UMD Build (Browser)
-```html
-<script src="https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.min.js"></script>
-```
-
-### ESM Build (Module)
-```javascript
-import Foxin from 'https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.esm.js';
-```
-
-### Latest Version
-```html
-<script src="https://cdn.jsdelivr.net/npm/foxin-search/dist/foxin.min.js"></script>
-```
-
-### Version Ranges
-```html
-<!-- Specific version -->
-<script src="https://cdn.jsdelivr.net/npm/foxin-search@1.0.0/dist/foxin.min.js"></script>
-
-<!-- Latest patch of 1.x -->
-<script src="https://cdn.jsdelivr.net/npm/foxin-search@1/dist/foxin.min.js"></script>
-
-<!-- Latest minor of 1.0.x -->
-<script src="https://cdn.jsdelivr.net/npm/foxin-search@1.0/dist/foxin.min.js"></script>
-```
-
-## 📝 Versioning
-
-Follow [Semantic Versioning](https://semver.org/):
-- **MAJOR** (1.0.0): Breaking changes
-- **MINOR** (0.1.0): New features, backward compatible
-- **PATCH** (0.0.1): Bug fixes, backward compatible
-
-### Creating a Release
-
-1. Update version in `package.json`:
-   ```json
-   {
-     "version": "1.0.0"
-   }
-   ```
-
-2. Commit and push:
-   ```bash
-   git add package.json
-   git commit -m "chore: bump version to 1.0.0"
-   git push
-   ```
-
-3. Create and push tag:
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-
-## 🔍 Pipeline Stages
-
-### 1. Lint Stage
-- Runs ESLint on all JavaScript files
-- Fails if linting errors are found
-- Runs on: merge requests, main branch, tags
-
-### 2. Test Stage
-- Runs Jest tests
-- Generates coverage reports
-- Fails if tests fail
-- Runs on: merge requests, main branch, tags
-
-### 3. Build Stage
-- Builds the package using Rollup
-- Creates `dist/` folder with bundles
-- Saves artifacts for deployment
-- Runs on: merge requests, main branch, tags
-
-### 4. Deploy Stage
-- **deploy:npm**: Manual deployment (any tag)
-- **deploy:npm:auto**: Automatic deployment (semantic version tags)
-- **release**: Creates GitLab release
-
-## 🛠️ Troubleshooting
-
-### npm Publish Fails
-
-**Error**: `NPM_TOKEN not set`
-- **Solution**: Add `NPM_TOKEN` variable in GitLab CI/CD settings
-
-**Error**: `You do not have permission to publish`
-- **Solution**: Check npm token permissions and package name availability
-
-**Error**: `Package name already exists`
-- **Solution**: Use a different package name or check if you own the package
-
-### Build Fails
-
-**Error**: `Cannot find module`
-- **Solution**: Run `npm ci` locally to verify dependencies
-
-**Error**: `Rollup build failed`
-- **Solution**: Check `rollup.config.js` and source files
-
-### Tests Fail
-
-**Error**: `Test suite failed`
-- **Solution**: Run `npm test` locally to debug
-
-## 📚 Additional Resources
-
-- [GitLab CI/CD Documentation](https://docs.gitlab.com/ee/ci/)
-- [npm Publishing Guide](https://docs.npmjs.com/packages-and-modules/contributing-packages-to-the-registry)
-- [jsDelivr Documentation](https://www.jsdelivr.com/documentation)
-- [Semantic Versioning](https://semver.org/)
-
-## 🔐 Security Notes
-
-- Never commit `NPM_TOKEN` to the repository
-- Use GitLab CI/CD variables for sensitive data
-- Enable "Masked" and "Protected" options for tokens
-- Rotate tokens regularly
-
+`release:prepare` uses GNU tar, as installed on the CI runner. Run `npm run release:prepare -- v0.4.0-release` to check a particular tag against the manifest versions after updating them. The local scripts build and stage files. Registry publishing runs through the GitHub release workflow.

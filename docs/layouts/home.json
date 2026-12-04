@@ -1,0 +1,7 @@
+{{- $entries := slice -}}
+{{- range site.RegularPages.ByWeight -}}
+  {{- if not .Params.search_exclude -}}
+    {{- $entries = $entries | append (dict "title" .Title "content" (htmlUnescape .Plain) "excerpt" .Description "url" .RelPermalink "tags" (.Params.keywords | default slice)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $entries | jsonify -}}

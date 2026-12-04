@@ -15,6 +15,10 @@ const pkg = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
 
 const pkg_name_WNNS = pkg.name.split('/').pop();
 
+const buildDate = process.env.SOURCE_DATE_EPOCH
+  ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000)
+  : new Date();
+
 const bannertext = `/**
   ${pkg_name_WNNS}
   ................................
@@ -27,14 +31,15 @@ const bannertext = `/**
 
   @CompiledWith
       > Vite: v${pkg.extras.compliedBy.vite}
-      > Date: ${new Date().toISOString()}
+      > Date: ${buildDate.toISOString()}
 
   @Repository
-      > gitlab: ${pkg.author.gitlab}
       > github: ${pkg.author.github}
 */`;
 
 export default defineConfig({
+  // Hugo owns the root public directory. Keep its output out of the library package.
+  publicDir: false,
   build: {
     // Output to dist
     outDir: 'dist',
@@ -96,7 +101,7 @@ export default defineConfig({
               format: {
                 // beautify: true,      // Keep indentation and newlines
                 comments:
-                  /@license|@author|@Compiled|@homepage|@github|@gitlab|@CompiledWith|> Vite:|> Date:/i,
+                  /@license|@author|@Compiled|@homepage|@github|@CompiledWith|> Vite:|> Date:/i,
                 preamble: bannertext,
               },
             }),
@@ -118,7 +123,7 @@ export default defineConfig({
               format: {
                 beautify: true, // Keep indentation and newlines
                 comments: true,
-                preamble: bannertext,
+                preamble: `// @ts-self-types="../src/foxinsearch.d.ts"\n${bannertext}`,
               },
             }),
           ],
@@ -139,7 +144,7 @@ export default defineConfig({
               format: {
                 // beautify: true,      // Keep indentation and newlines
                 comments:
-                  /@license|@author|@Compiled|@homepage|@github|@gitlab|@CompiledWith|> Vite:|> Date:/i,
+                  /@license|@author|@Compiled|@homepage|@github|@CompiledWith|> Vite:|> Date:/i,
                 preamble: bannertext,
               },
             }),
@@ -170,6 +175,7 @@ export default defineConfig({
             const json = JSON.parse(contents.toString());
 
             // Clean up dev noise
+            delete json.private;
             delete json.scripts;
             delete json.devDependencies;
             delete json.files; // No longer needed as we are inside the folder
@@ -179,6 +185,7 @@ export default defineConfig({
         },
         // copy source files to dist
         { src: 'src', dest: `dist/${pkg_name_WNNS}` },
+        { src: 'tools/build-search-index.mjs', dest: `dist/${pkg_name_WNNS}/tools` },
         // copy package-lock.json to dist for npm ci installs
         { src: 'package-lock.json', dest: `dist/${pkg_name_WNNS}` },
         // copy jsr.jsonc to dist for jsr publishing
@@ -188,9 +195,8 @@ export default defineConfig({
     }),
     dts({
       // This is the magic part for Vanilla JS
-      outDir: `dist/${pkg_name_WNNS}/dist/types`,
+      outDir: `dist/${pkg_name_WNNS}/src`,
       tsconfigPath: './tsconfig.json',
-      insertTypesEntry: true,
       copyDtsFiles: true
     })
   ],
