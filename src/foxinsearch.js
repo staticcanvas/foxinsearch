@@ -1,62 +1,328 @@
-
 /**
- * @example
- * // Initialize Foxinsearch basic parameters
- * const search = new Foxinsearch({
- *   contentPath: '/search.json',
- *   searchField: '#search-input'
- * });
- * @class Foxinsearch
- * @description Client-side search engine using Lunr.js. Provides Jekyll-like 
- * search functionality for static sites.
- * 
- * @author StaticCanvas
- * @version 0.2.0
- * @license MIT
- * @see {@link https://opensource.org/licenses/MIT|MIT License}
- * @see {@link https://foxinsearch.staticcanvas.com|Documentation}
- * @see {@link https://github.com/StaticCanvas/foxinsearch|GitHub Repository}
- * @see {@link https://gitlab.com/staticcanvas/foxinsearch|GitLab Repository}
+ * FOXINSEARCH
+ * @typedef {object} FoxinAnimation
+ * @property {(title: HTMLElement) => (() => void) | void} animateTitle
+ * Animate a rendered title. Return a function that stops the animation and restores the title.
  */
 
+/**
+ * @typedef {object} FoxinPin
+ * @property {string} title
+ * @property {string} url
+ * @property {string} [excerpt]
+ * @property {string} [icon] Name passed to renderIcon.
+ */
+
+/** @typedef {{ stop: () => void, promise: PromiseLike<unknown> }} FoxinTypeFlowController */
+
+/**
+ * @typedef {(action: string, message: string, detail?: object) => void} FoxinLogger
+ */
+
+/**
+ * @typedef {object} FoxinLogcadStyle
+ * @property {string} name
+ * @property {string} color
+ * @property {string} bg
+ * @property {string} logname
+ * @property {string} logcolor
+ * @property {string} logbg
+ * @property {boolean} persistHistory
+ */
+
+/** @typedef {{ logd: (style: FoxinLogcadStyle, action: string, message: string, detail?: unknown, trace?: boolean) => void }} FoxinLogcad */
+
+/**
+ * Adapt Logcad's ESM export or browser global to a Foxinsearch logger.
+ * @param {FoxinLogcad | { default: FoxinLogcad }} logcad
+ * @param {{ label?: string, trace?: boolean, persistHistory?: boolean }} [options]
+ * @returns {FoxinLogger}
+ */
+function createFoxinLoggerLogcad(logcad, { label = "Foxinsearch", trace = false, persistHistory = false } = {}) {
+  const api = logcad && typeof logcad === "object" && "default" in logcad ? logcad.default : logcad;
+  if (typeof api?.logd !== "function") {
+    throw new TypeError("A Logcad instance with a logd() method is required");
+  }
+  const style = {
+    name: label,
+    color: "#221710",
+    bg: "#e7a273",
+    logname: "Search diagnostics",
+    logcolor: "#e7a273",
+    logbg: "#141519",
+    persistHistory,
+  };
+  return (action, message, detail) => api.logd(style, action, message, detail, trace);
+}
+
+function metadataValues(value) {
+  return Array.isArray(value) ? value : value ? [value] : [];
+}
+
+function matchesMetadata(value, query, exact) {
+  return metadataValues(value).some((item) => {
+    const normalized = String(item ?? "").toLowerCase();
+    return exact ? normalized === query : normalized.includes(query);
+  });
+}
+
+function expandSearchDocuments(pages) {
+  const records = [];
+  for (const page of pages) {
+    records.push(page);
+    const { sections } = page;
+    if (!Array.isArray(sections) || !page.url) {
+      continue;
+    }
+    const url = page.url.split("#")[0];
+    for (const section of sections) {
+      if (typeof section?.id !== "string" || !section.id || !section.title) {
+        continue;
+      }
+      records.push({
+        title: page.title,
+        heading: section.title,
+        url: `${url}#${encodeURIComponent(section.id)}`,
+        content: section.content,
+        excerpt: section.excerpt,
+        tags: section.tags ?? page.tags,
+        category: section.category ?? page.category,
+        categories: section.categories ?? ((section.category ?? null) === null ? page.categories : undefined),
+        collection: section.collection ?? page.collection,
+        search_enabled: section.search_enabled ?? page.search_enabled,
+      });
+    }
+  }
+  return records;
+}
+
+/**
+ * Build the index shared by client-side and prebuilt search. Document order defines
+ * the references in the serialized index.
+ * @param {Array<object>} documents
+ * @param {Function} lunrEngine
+ * @returns {object}
+ */
+function buildFoxinSearchIndex(documents, lunrEngine) {
+  return lunrEngine(function () {
+    this.ref("id");
+    this.field("title", { boost: 10 });
+    this.field("heading", { boost: 12 });
+    this.field("content");
+    this.field("tags");
+    this.field("category");
+    this.field("collection");
+    this.field("excerpt");
+    this.field("search_enabled");
+
+    for (let id = 0; id < documents.length; id++) {
+      const doc = documents[id];
+      this.add({
+        id,
+        title: doc.heading ? "" : doc.title || "",
+        heading: doc.heading || "",
+        content: doc.content || "",
+        tags: Array.isArray(doc.tags) ? doc.tags.join(" ") : doc.tags || "",
+        category: metadataValues(doc.categories ?? doc.category).join(" "),
+        collection: doc.collection || "",
+        excerpt: doc.excerpt || "",
+        search_enabled: doc.search_enabled ? "true" : "false",
+      });
+    }
+  });
+}
+
+/**
+ * Adapt the optional @staticcanvas/typeflow engine to Foxinsearch's title lifecycle.
+ * Pass its default export in ESM or the TypeFlow browser global.
+ * @template {(title: HTMLElement, text: string, options?: any) => FoxinTypeFlowController} Type
+ * @param {{ type: Type }} typeflow
+ * @param {Omit<NonNullable<Parameters<Type>[2]>, "html" | "mode" | "respectReducedMotion" | "allowedTags" | "allowedAttributes" | "sanitizer">} [options]
+ * @returns {FoxinAnimation}
+ */
+function createFoxinAnimationTypeflow(typeflow, options = {}) {
+  if (typeof typeflow?.type !== "function") {
+    throw new TypeError("A TypeFlow engine with a type() method is required");
+  }
+
+  return {
+    animateTitle(title) {
+      const nodes = Array.from(title.childNodes);
+      const controller = typeflow.type(title, title.textContent, {
+        speed: 2,
+        typeStyle: "zoom-in-space",
+        cursor: "",
+        cursorBlink: false,
+        ...options,
+        mode: "replace",
+        html: false,
+        respectReducedMotion: true,
+      });
+
+      let active = true;
+      const restore = () => {
+        if (active) {
+          active = false;
+          title.replaceChildren(...nodes);
+        }
+      };
+      Promise.resolve(controller.promise).then(restore, restore);
+      return () => {
+        if (active) {
+          try {
+            controller.stop();
+          } finally {
+            restore();
+          }
+        }
+      };
+    },
+  };
+}
+
+const textEscapes = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+const highlightTags = new Set([
+  "mark",
+  "span",
+  "strong",
+  "em",
+  "b",
+  "i",
+  "u",
+  "small",
+]);
+
+function escapeHtml(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (character) => textEscapes[character]
+  );
+}
+
+function searchExcerpt(document) {
+  if (document.excerpt) {
+    return String(document.excerpt);
+  }
+  const text = String(document.content ?? "");
+  return text.length > 200 ? text.slice(0, 200) + "…" : text;
+}
+
+function matchingTerms(matchData, fields) {
+  return new Set(
+    Object.entries(matchData?.metadata ?? {})
+      .filter(([, matchedFields]) =>
+        fields.some((field) =>
+          Object.prototype.hasOwnProperty.call(matchedFields, field)
+        )
+      )
+      .map(([term]) => term)
+  );
+}
+
+function highlightRanges(text, terms, engine) {
+  if (!text || terms.size === 0) {
+    return [];
+  }
+  const ranges = [];
+  for (const token of engine.tokenizer(text)) {
+    const position = token.metadata.position;
+    const original = token.toString();
+    const trimmed = engine.trimmer(token).toString();
+    if (position && trimmed && terms.has(engine.stemmer(token).toString())) {
+      const start = position[0] + original.indexOf(trimmed);
+      const end = Math.min(start + trimmed.length, text.length);
+      if (end > start) {
+        ranges.push([start, end]);
+      }
+    }
+  }
+  return ranges;
+}
+
+/**
+ * Create a self-contained prebuilt payload with compact display records.
+ * @param {Array<object>} documents
+ * @param {Function} lunrEngine
+ * @returns {{ version: number, documents: Array<object>, index: object }}
+ */
+function prebuildFoxinSearchIndex(documents, lunrEngine) {
+  if (!Array.isArray(documents)) {
+    throw new TypeError("Search documents must be a JSON array");
+  }
+  const records = expandSearchDocuments(documents);
+  const index = buildFoxinSearchIndex(records, lunrEngine).toJSON();
+  const displayDocuments = records.map((doc) => ({
+    title: doc.title,
+    heading: doc.heading,
+    url: doc.url,
+    excerpt: searchExcerpt(doc),
+    tags: doc.tags,
+    category: doc.category,
+    categories: doc.categories,
+    collection: doc.collection,
+  }));
+  return { version: 1, documents: displayDocuments, index };
+}
+
+/**
+ * Client-side static-site search using Lunr.
+ * @license MIT
+ */
 class FoxinSearch {
-	constructor(options = {}) {
-		this.searchElement = null;
-		this.outputElement = null;
-		this.loaderElement = null;
-		this.searchTerm = null;
-		this.tag = null;
-		this.category = null;
-		this.collection = null;
-		this.nav_enabled = null;
+  /**
+   * @param {{ animation?: FoxinAnimation | null, animationLimit?: number, logger?: FoxinLogger, searchDebounce?: number, pins?: FoxinPin[], renderIcon?: (name: string) => Element | null | undefined, [option: string]: any }} [options]
+   */
+  constructor(options = {}) {
+    this.searchElement = null;
+    this.outputElement = null;
+    this.loaderElement = null;
+    this.searchTerm = null;
+    this.tag = null;
+    this.category = null;
+    this.collection = null;
+    this.nav_enabled = null;
 
-		// Search index and data
-		this.index = null;
-		this.searchData = [];
-		this.indexCount = 0;
+    // Search index and data
+    this.index = null;
+    this.searchData = [];
+    this.indexCount = 0;
 
-		// Configuration
-		this.config = {
-			searchElement: options.searchElement || '#foxin-input',
-			outputElement: options.outputElement || '#foxin-results',
-			loaderElement: options.loaderElement || '#foxin-loader',
-			searchTerm: options.searchTerm || '',
-			tag: options.tag || '',
-			collection: options.collection || '',
-			category: options.category || '',
-			searchDataUrl: options.searchDataUrl || '/search.json',
-			minSearchLength: options.minSearchLength || 2,
-			maxResults: options.maxResults || 10,
-			highlightTag: options.highlightTag || 'mark',
-			poweredbyBadge: options.poweredbyBadge || true,
-			...options
-		};
+    // Configuration
+    this.config = {
+      searchElement: options.searchElement || "#foxin-input",
+      outputElement: options.outputElement || "#foxin-results",
+      loaderElement: options.loaderElement || "#foxin-loader",
+      searchTerm: options.searchTerm || "",
+      tag: options.tag || "",
+      collection: options.collection || "",
+      category: options.category || "",
+      searchDataUrl: options.searchDataUrl || "/search.json",
+      minSearchLength: options.minSearchLength || 2,
+      maxResults: options.maxResults || 10,
+      highlightTag: options.highlightTag || "mark",
+      poweredbyBadge: true,
+      animation: null,
+      animationLimit: 5,
+      pins: [],
+      searchDebounce: 0,
+      ...options,
+    };
 
-		// State
-		this.isInitialized = false;
-		this.isLoading = false;
+    // State
+    this.isInitialized = false;
+    this.isLoading = false;
+    /** @type {Promise<void> | null} */
+    this._initialization = null;
+    /** @type {Array<() => void>} */
+    this._titleAnimations = [];
 
-		this.foxinlogo = `
+    this.foxinlogo = `
 			<svg
 				version="1.1"
 				style="display: block;"
@@ -287,829 +553,585 @@ class FoxinSearch {
 					id="path31" />
 				</svg>
 				`;
-		console.log('Foxin: Initialized with config', this.config);
+  }
 
-	}
+  /** Initialize search once, sharing the work across concurrent calls. @returns {Promise<void>} */
+  init() {
+    if (this.isInitialized) {
+      return Promise.resolve();
+    }
+    if (!this._initialization) {
+      this._initialization = this._initialize().finally(() => {
+        this._initialization = null;
+      });
+    }
+    return this._initialization;
+  }
 
-	/**
-	 * Initialize search functionality
-	 * @param {HTMLElement|string} searchElement - Search input element
-	 * @param {string} searchTerm - Initial search term
-	 * @param {string} tag - Filter by tag
-	 * @param {string} category - Filter by category
-	 * @param {HTMLElement|string} outputElement - Results output element
-	 * @param {HTMLElement|string} loaderElement - Loading indicator element
-	 */
-	async init() {
-		console.log('Foxin: Starting initialization');
+  async _initialize() {
+    const input = this._getElement(this.config.searchElement);
+    const output = this._getElement(this.config.outputElement);
+    if (!input || !output) {
+      throw new Error("Search element and output element are required");
+    }
 
-		// Get DOM elements
-		this.config.searchElement = this._getElement(this.config.searchElement) //|| this._getElement('#foxin-search');
-		this.config.outputElement = this._getElement(this.config.outputElement) //|| this._getElement('#foxin-results');
-		this.config.loaderElement = this._getElement(this.config.loaderElement) //|| this._getElement('#foxin-loader');
+    this.config.searchElement = input;
+    this.config.outputElement = output;
+    this.loaderElement = this._getElement(this.config.loaderElement);
+    this._showLoader();
+    const started = this.config.logger ? performance.now() : 0;
+    this._log("index", "Loading search data");
+    try {
+      await this._loadSearchData();
+      const prebuilt = Boolean(this.index);
+      if (!this.index) {
+        this._buildIndex();
+      }
+      this._setupEventListeners();
+      this._updateIndexCount();
+      this.isInitialized = true;
+      this._log("index", "Search index ready", {
+        format: prebuilt ? "prebuilt" : "documents",
+        records: this.indexCount,
+        durationMs: this.config.logger ? Math.round(performance.now() - started) : undefined,
+      });
 
-		if (!this.config.searchElement || !this.config.outputElement) {
-			console.error('Foxin: Required elements not found');
-			throw new Error('Search element and output element are required');
-		}
+      // Respect user input entered while the initial index was loading.
+      const term =
+        input.value.trim() ||
+        this.config.searchTerm ||
+        this.config.searchterm ||
+        "";
+      input.value = term;
+      this.search(term, this.config.tag, this.config.category);
+    } catch (error) {
+      this._log("error", "Search initialization failed", { name: error?.name });
+      console.error("Foxin: Initialization failed", error);
+      this._showError("Failed to initialize search");
+    } finally {
+      this._hideLoader();
+    }
+  }
 
-		console.log('Foxin: DOM elements attached');
+  async _loadSearchData() {
+    const response = await fetch(this.config.searchDataUrl);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    const payload = await response.json();
+    if (Array.isArray(payload)) {
+      this.searchData = expandSearchDocuments(payload);
+      this.index = null;
+    } else if (
+      payload?.version === 1 &&
+      Array.isArray(payload.documents) &&
+      payload.index
+    ) {
+      this.index = this._lunr().Index.load(payload.index);
+      this.searchData = payload.documents;
+    } else {
+      throw new TypeError(
+        "Expected a search document array or a Foxinsearch v1 prebuilt index"
+      );
+    }
+    this.indexCount = this.searchData.length;
+  }
 
-		// Show loader
-		// this._showLoader(); This is removed as it has not actual use since loading is very fast and its better UX to not show loader at all
-		// TODO: Remove this function if not used anywhere else
+  _buildIndex() {
+    this.index = buildFoxinSearchIndex(this.searchData, this._lunr());
+  }
 
-		try {
-			// Load search data and build index
-			await this._loadSearchData();
-			this._buildIndex();
+  _log(action, message, detail) {
+    try {
+      this.config.logger?.(action, message, detail);
+    } catch {
+      // Diagnostics must not interrupt indexing or search.
+    }
+  }
 
-			// Set up event listeners
-			this._setupEventListeners();
+  _lunr() {
+    return this.config.lunr ?? globalThis.lunr;
+  }
 
-			// Update index count display
-			this._updateIndexCount();
+  /**
+   * Set up search input event listeners
+   */
+  _setupEventListeners() {
+    const { searchElement, outputElement, searchDebounce } = this.config;
+    let pendingSearch;
+    const searchInput = () => {
+      clearTimeout(pendingSearch);
+      this.search(searchElement.value.trim());
+    };
 
-			// start search typeflow observer
-			this.startResultObserver();
+    searchElement.addEventListener("input", (event) => {
+      if (event.isComposing) {
+        return;
+      }
+      clearTimeout(pendingSearch);
+      if (searchDebounce > 0) {
+        pendingSearch = setTimeout(searchInput, searchDebounce);
+      } else {
+        searchInput();
+      }
+    });
 
-			// Perform initial search if term provided
-			if (this.config.searchElement) {
-				this.config.searchElement.value = this.config.searchterm || '';
-				this.search(this.config.searchterm, this.config.tag, this.config.category);
-			}
+    searchElement.addEventListener("focus", () => {
+      if (this.config.pins?.length && !searchElement.value.trim() && outputElement.style.display === "none") {
+        searchInput();
+      }
+    });
 
-			this.isInitialized = true;
-			console.log('Foxin: Initialization complete');
+    searchElement.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        searchInput();
+      }
+    });
 
-		} catch (error) {
-			console.error('Foxin: Initialization failed', error);
-			this._showError('Failed to initialize search');
-		} finally {
-			this._hideLoader();
-		}
-	}
+    outputElement.addEventListener("click", (event) => {
+      const button = event.target.closest?.(".foxin-advanced-fields-button");
+      const list = button?.parentElement.nextElementSibling;
+      if (list?.classList.contains("foxin-advanced-fields-list")) {
+        const expanded = button.getAttribute("aria-expanded") === "true";
+        list.hidden = expanded;
+        button.setAttribute("aria-expanded", String(!expanded));
+      }
+    });
 
-	/**
-	 * Load search data from JSON file
-	 */
-	async _loadSearchData() {
-		console.log('Foxin: Loading search data from', this.config.searchDataUrl);
+    searchElement.ownerDocument.addEventListener("click", (event) => {
+      if (
+        !outputElement.contains(event.target) &&
+        !searchElement.contains(event.target)
+      ) {
+        clearTimeout(pendingSearch);
+        this._stopTitleAnimations();
+        outputElement.style.display = "none";
+      }
+    });
+  }
 
-		try {
-			const response = await fetch(this.config.searchDataUrl);
-			if (!response.ok) {
-				throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-			}
+  /**
+   * Perform search
+   * @param {string | Function} searchTerm - Lunr query string or Query callback
+   * @param {string} tag - Filter by tag
+   * @param {string} category - Filter by category
+   * @param {{exactFilters?: boolean}} [options] Match complete tag and category values when enabled.
+   */
+  search(searchTerm = "", tag = "", category = "", { exactFilters = false } = {}) {
+    if (!this.isInitialized) {
+      return;
+    }
 
-			this.searchData = await response.json();
-			this.indexCount = this.searchData.length;
+    this._clearResults();
+    this.config.outputElement.style.display = "block";
+    const programmatic = typeof searchTerm === "function";
+    const query = programmatic ? searchTerm : searchTerm.trim();
+    const hasQuery =
+      programmatic || (query.length > 0 && query.length >= this.config.minSearchLength);
+    const limit = Math.trunc(this.config.maxResults) || 0;
+    const started = this.config.logger ? performance.now() : 0;
 
-			console.log('Foxin: Loaded', this.indexCount, 'documents');
+    try {
+      if (!hasQuery && !tag && !category) {
+        const pins = !query
+          ? (this.config.pins ?? []).filter((pin) => pin?.title && pin?.url).slice(0, limit)
+          : [];
+        if (pins.length === 0) {
+          this._showPlaceholder();
+          return [];
+        }
+        const pinned = pins.map((pin) => ({ ...pin, pinned: true, score: 0 }));
+        this._displayResults(pinned);
+        this._log("pins", "Showing pinned pages", { results: pinned.length });
+        return pinned;
+      }
+      let matches = null;
+      if (hasQuery) {
+        matches = programmatic
+          ? this.index.query(searchTerm)
+          : this.index.search(query);
+      }
+      const tagQuery = String(tag ?? "").toLowerCase();
+      const categoryQuery = String(category ?? "").toLowerCase();
+      const results = [];
+      const count = matches ? matches.length : this.searchData.length;
+      for (
+        let position = 0;
+        position < count && (limit < 0 || results.length < limit);
+        position++
+      ) {
+        const match = matches?.[position];
+        const id = match ? match.ref : String(position);
+        const doc = this.searchData[id];
+        if (!doc) {
+          continue;
+        }
+        if (tagQuery && !matchesMetadata(doc.tags, tagQuery, exactFilters)) {
+          continue;
+        }
+        if (categoryQuery && !matchesMetadata(doc.categories ?? doc.category, categoryQuery, exactFilters)) {
+          continue;
+        }
+        results.push({
+          ...doc,
+          score: match?.score ?? 1,
+          id,
+          matchData: match?.matchData,
+        });
+      }
+      const selected = limit < 0 ? results.slice(0, limit) : results;
+      this._displayResults(selected, programmatic ? "" : searchTerm);
+      if (this.config.logger) {
+        this._log("search", "Search complete", {
+          mode: programmatic ? "callback" : hasQuery ? "text" : "filters",
+          tagFilter: Boolean(tagQuery),
+          categoryFilter: Boolean(categoryQuery),
+          candidates: count,
+          results: selected.length,
+          durationMs: Math.round(performance.now() - started),
+        });
+      }
+      return selected;
+    } catch (error) {
+      this._log("error", "Search failed", { name: error?.name });
+      console.error("Foxin: Search error", error);
+      this._showError("Search failed");
+      return [];
+    }
+  }
 
-		} catch (error) {
-			console.error('Foxin: Failed to load search data', error);
-			throw error;
-		}
-	}
+  /**
+   * Display search results
+   * @param {Array} results - Search results
+   * @param {string} searchTerm - Original search term for highlighting
+   */
+  _displayResults(results, searchTerm = "") {
+    if (results.length === 0) {
+      this._showNoResults();
+      return;
+    }
 
-	/**
-	 * Build Lunr search index
-	 */
-	_buildIndex() {
-		console.log('Foxin: Building search index');
+    const resultsHtml = results
+      .map((result) => {
+        const preview = this.getResultPreview(result);
+        const title = this._highlightText(preview.title, preview.titleRanges);
+        const excerpt = this._highlightText(
+          preview.excerpt,
+          preview.excerptRanges
+        );
+        const parent = result.heading ? escapeHtml(result.title || "") : "";
+        const url = this._resultUrl(result.url);
+        const category = escapeHtml(metadataValues(result.categories ?? result.category).join(", "));
+        const tags = Array.isArray(result.tags)
+          ? result.tags
+          : [result.tags].filter(Boolean);
+        const collection = escapeHtml(result.collection || "");
 
-		// Store reference to searchData outside lunr context
-		const documents = this.searchData;
-
-		this.index = lunr(function () {
-			// 'this' here is the lunr.Builder context
-			this.ref('id');
-			this.field('title', { boost: 10 });
-			this.field('content');
-			this.field('tags');
-			this.field('category');
-			this.field('collection')
-			this.field('excerpt');
-			this.field('search_enabled');
-
-			// set default value for search_enabled field
-			if (this.search_enabled === undefined || this.search_enabled === null) {
-				this.search_enabled = 'true'; // so that pages without this field are searchable by default
-			}
-
-			// Add documents to index
-			for (let i = 0; i < documents.length; i++) {
-				const doc = documents[i];
-				this.add({
-					id: i,
-					title: doc.title || '',
-					content: doc.content || '',
-					tags: Array.isArray(doc.tags) ? doc.tags.join(' ') : (doc.tags || ''),
-					category: doc.category || '',
-					collection: doc.collection || '',
-					excerpt: doc.excerpt || '',
-					search_enabled: doc.search_enabled ? 'true' : 'false'
-				});
-			}
-		});
-
-		console.log('Foxin: Search index built successfully');
-	}
-
-	/**
-	 * Set up search input event listeners
-	 */
-	_setupEventListeners() {
-		console.log('Foxin: Setting up event listeners');
-
-		// Search on input
-		this.config.searchElement.addEventListener('input', (e) => {
-			const term = e.target.value.trim();
-			this.search(term);
-
-		});
-
-		// Handle enter key
-		this.config.searchElement.addEventListener('keydown', (e) => {
-			if (e.key === 'Enter') {
-				e.preventDefault();
-				const term = e.target.value.trim();
-				this.search(term);
-			}
-		});
-		// event listener for advanced fields button
-		document.addEventListener('click', (e) => {
-			if (e.target && e.target.id === 'foxin-advanced-fields-button') {
-				const list = document.querySelector('.foxin-advanced-fields-list');
-				if (list.style.display === 'none' || list.style.display === '') {
-					list.style.display = 'block';
-				} else {
-					list.style.display = 'none';
-				}
-			}
-		});
-
-		// event listent to hide foxin-results when clock out of input
-		document.addEventListener('click', (e) => {
-			if (e.target && e.target.id !== this.config.outputElement) {
-				this.config.outputElement.style.display = 'none';
-			}
-		});
-
-		// // Overlay for search input focus
-		// this.searchElement.addEventListener('focus', (e) => {
-		// 	this.outputElement.style.display = 'block';
-		// 	this._showOverlay();
-		// });
-	}
-
-	/**
-	 * Perform search
-	 * @param {string} searchTerm - Search query
-	 * @param {string} tag - Filter by tag
-	 * @param {string} category - Filter by category
-	 */
-	search(searchTerm = '', tag = '', category = '') {
-		console.log('Foxin: Searching for:', { searchTerm, tag, category });
-
-		if (!this.isInitialized) {
-			console.warn('Foxin: Search called before initialization');
-			return;
-		}
-
-		// Clear previous results
-		this._clearResults();
-
-		// Check minimum search length
-		if (searchTerm.length < this.config.minSearchLength && !tag && !category) {
-			console.log('Foxin: Search term too short, showing placeholder');
-			this._showPlaceholder();
-			return;
-		}
-
-		try {
-			let results = [];
-
-			// Perform Lunr search if we have a search term
-			if (searchTerm.length >= this.config.minSearchLength) {
-				const lunrResults = this.index.search(searchTerm);
-				console.log('Foxin: Lunr returned', lunrResults.length, 'results');
-
-				results = lunrResults.map(result => ({
-					...this.searchData[parseInt(result.ref)],
-					score: result.score,
-					id: result.ref
-				}));
-			} else {
-				// If no search term but filters provided, show all results
-				results = this.searchData.map((doc, index) => ({
-					...doc,
-					score: 1,
-					id: index.toString()
-				}));
-			}
-
-			// Apply tag filter
-			if (tag) {
-				results = results.filter(result => {
-					const tags = Array.isArray(result.tags) ? result.tags : [result.tags];
-					return tags.some(t => t && t.toLowerCase().includes(tag.toLowerCase()));
-				});
-				console.log('Foxin: After tag filter:', results.length, 'results');
-			}
-
-			// Apply category filter
-			if (category) {
-				results = results.filter(result =>
-					result.category && result.category.toLowerCase().includes(category.toLowerCase())
-				);
-				console.log('Foxin: After category filter:', results.length, 'results');
-			}
-
-			// Limit results
-			results = results.slice(0, this.config.maxResults);
-
-			console.log('Foxin: Final results:', results.length);
-			// make the results element display: block
-			this.config.outputElement.style.display = 'block';
-			this._displayResults(results, searchTerm);
-
-		} catch (error) {
-			console.error('Foxin: Search error', error);
-			this._showError('Search failed');
-		}
-	}
-
-	/**
-	 * Display search results
-	 * @param {Array} results - Search results
-	 * @param {string} searchTerm - Original search term for highlighting
-	 */
-	_displayResults(results, searchTerm = '') {
-		console.log('Foxin: Displaying', results.length, 'results');
-
-		if (results.length === 0) {
-			this._showNoResults();
-			return;
-		}
-
-		// Sort results by score
-		results.sort((a, b) => b.score - a.score);
-
-		const resultsHtml = results.map(result => {
-			const title = this._highlightText(result.title || 'Untitled', searchTerm);
-			const excerpt = this._highlightText(result.excerpt || result.content?.substring(0, 200) + '...' || '', searchTerm);
-			const url = result.url || '#';
-			const category = result.category || '';
-			const tags = Array.isArray(result.tags) ? result.tags : [result.tags].filter(Boolean);
-			const collection = result.collection || '';
-
-			return `
+        return `
                 <div class="foxin-result" data-score="${result.score}">
                     <h3 class="foxin-result-title">
-                        <a href="${url}">${title}</a>
+                        <a href="${url}"><span class="foxin-result-title-text">${title}</span></a>
                     </h3>
-                    ${excerpt ? `<p class="foxin-result-excerpt">${excerpt}</p>` : ''}
-					${tags.length > 0 ? `<div class="foxin-result-tag-container"><div><strong>Tags</strong>: ${tags.map(tag => `<span class="foxin-tag">${tag}</span>`).join(' ')}</div></div>` : ''}
+                    ${
+                      parent
+                        ? `<small class="foxin-result-page">${parent}</small>`
+                        : ""
+                    }
+                    ${
+                      excerpt
+                        ? `<p class="foxin-result-excerpt">${excerpt}</p>`
+                        : ""
+                    }
+					${
+            tags.length > 0
+              ? `<div class="foxin-result-tag-container"><div><strong>Tags</strong>: ${tags
+                  .map(
+                    (tag) => `<span class="foxin-tag">${escapeHtml(tag)}</span>`
+                  )
+                  .join(" ")}</div></div>`
+              : ""
+          }
                     <div class="foxin-result-meta">
-						<div class="foxin-result-score"><small>Relevance Score: ${result.score.toFixed(4)}</small></div>
-						${category ? `<div class=foxin-result-category"><span class="foxin-result-category">Category: ${category}</span></div>` : ''}
-						${collection ? `<div class=foxin-result-collection"><span class="foxin-result-collection">Collection: ${result.collection}</span></div>` : ''}
+						${result.pinned ? "" : `<div class="foxin-result-score"><small>Relevance Score: ${result.score.toFixed(4)}</small></div>`}
+						${
+              category
+                ? `<div class="foxin-result-category"><span class="foxin-result-category">Category: ${category}</span></div>`
+                : ""
+            }
+						${
+              collection
+                ? `<div class="foxin-result-collection"><span class="foxin-result-collection">Collection: ${collection}</span></div>`
+                : ""
+            }
 					</div>
 				</div>
             `;
-		}).join('');
+      })
+      .join("");
 
-		this.config.outputElement.innerHTML = `
+    this.config.outputElement.innerHTML = `
             <div class="foxin-results-header">
-				<p>▣ Foxin found <code>${results.length}</code> result${results.length === 1 ? '' : 's'} matching search term: '<code>${searchTerm}</code>'</p>
+				<p>${results[0].pinned ? "Pinned pages" : `▣ Foxin found <code>${results.length}</code> result${results.length === 1 ? "" : "s"}${searchTerm ? ` for <code>${escapeHtml(searchTerm)}</code>` : ""}`}</p>
 				<p class="foxin-results-subheader">
-					<button class="foxin-advanced-fields-button" id="foxin-advanced-fields-button">Advanced fields</button>
+					<button type="button" class="foxin-advanced-fields-button" aria-expanded="false">Advanced fields</button>
 				</p>
-				<ul style="display: none" class="foxin-advanced-fields-list">
-					<span><p>Use the following fields to refine your search:</p></span>
-					<li> ⬡ <strong>Title</strong> - <span class="foxin-example"><code>title: hello world</code></span></li>
-					<li> ⬡ <strong>Url</strong> - <span class="foxin-example"><code>url: https://example.com</code></span></li>
-					<li> ⬡ <strong>content</strong> - <span class="foxin-example"><code>content: hello world</code></span></li>
-					<li> ⬡ <strong>exerpt</strong> - <span class="foxin-example"><code>excerpt: hello world</code></span></li>
-					<li> ⬡ <strong>tags</strong> - <span class="foxin-example"><code>tags: hello world</code></span></li>
-					<li> ⬡ <strong>category</strong> - <span class="foxin-example"><code>category: hello world</code></span></li>
-					<li> ⬡ <strong>collection</strong> - <span class="foxin-example"><code>collection: hello world</code></span></li>
+				<ul hidden class="foxin-advanced-fields-list">
+					<li> ⬡ <strong>Title</strong> - <span class="foxin-example"><code>title:install</code></span></li>
+					<li> ⬡ <strong>Heading</strong> - <span class="foxin-example"><code>heading:install</code></span></li>
+					<li> ⬡ <strong>content</strong> - <span class="foxin-example"><code>content:example</code></span></li>
+					<li> ⬡ <strong>excerpt</strong> - <span class="foxin-example"><code>excerpt:example</code></span></li>
+					<li> ⬡ <strong>tags</strong> - <span class="foxin-example"><code>tags:example</code></span></li>
+					<li> ⬡ <strong>category</strong> - <span class="foxin-example"><code>category:example</code></span></li>
+					<li> ⬡ <strong>collection</strong> - <span class="foxin-example"><code>collection:example</code></span></li>
 				</ul>
-				<p class="foxin-powered-by-badge"> 
-					<span class="foxin-powered-by-text">Powered by</span> 
+				${
+          this.config.poweredbyBadge
+            ? `<p class="foxin-powered-by-badge">
+					<span class="foxin-powered-by-text">Powered by</span>
 					${this.foxinlogo}
-					<a href="https://foxinsearch.com" target="_blank" rel="noopener noreferrer">FoxinSearch</a>
-				</p>
+					<a href="https://github.com/staticcanvas/foxinsearch" target="_blank" rel="noopener noreferrer">FoxinSearch</a>
+				</p>`
+            : ""
+        }
             </div>
-            <div id="c" class="foxin-results-list">
+            <div class="foxin-results-list">
                 ${resultsHtml}
             </div>
         `;
-	}
+    const titles = this.config.outputElement.querySelectorAll(".foxin-result-title a");
+    titles.forEach((title, index) => {
+      const icon = this.createResultIcon(results[index].icon);
+      if (icon) title.prepend(icon);
+    });
+    if (!results[0].pinned) this._animateTitles();
+  }
 
-	/**
-	 * Highlight search terms in text handles case sensitivity and *, +, ?, ^, $, (, ), |
-	 * @param {string} text - Text to highlight
-	 * @param {string} term - Term to highlight
-	 * @returns {string} Highlighted text
-	 */
-	_highlightText(text, term) {
-		if (!term || !text) return text;
-		// TODO: add support for text highlighting with wildcards like foxinsearch*
-		if (term.includes('*') ||
-			term.includes('+') ||
-			term.includes('?') ||
-			term.includes('^') ||
-			term.includes('$') ||
-			term.includes('(') ||
-			term.includes(')') ||
-			term.includes('|')) {
-			term = term.replace(/[.*+?^${}()|[\]\\]/g, ''); // remove special characters for highlighting
-		}
-		const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-		return text.replace(regex, `<${this.config.highlightTag}>$1</${this.config.highlightTag}>`);
-	}
+  /**
+   * Create a decorative icon using the caller's renderer.
+   * @param {string} [name]
+   */
+  createResultIcon(name) {
+    if (!name) return null;
+    const icon = this.config.renderIcon?.(name);
+    if (icon?.nodeType !== 1) return null;
+    const decoration = icon.ownerDocument.createElement("span");
+    decoration.className = "foxin-result-icon";
+    decoration.setAttribute("aria-hidden", "true");
+    decoration.append(icon);
+    return decoration;
+  }
 
-	/**
-	 * Update index count in search input placeholder
-	 */
-	_updateIndexCount() {
-		if (this.config.searchElement && this.indexCount > 0) {
-			const placeholder = `Foxin: Search ${this.indexCount} documents...`;
-			this.config.searchElement.setAttribute('placeholder', placeholder);
-			console.log('Foxin: Updated placeholder with index count');
-		}
-	}
+  /**
+   * Get plain display text and [start, end) ranges for the terms Lunr matched.
+   * @param {object} result A result returned by search().
+   */
+  getResultPreview(result) {
+    const title = String(result.heading || result.title || "Untitled");
+    const titleField = result.heading ? "heading" : "title";
+    const engine = this._lunr();
+    const titleRanges = highlightRanges(
+      title,
+      matchingTerms(result.matchData, [titleField]),
+      engine
+    );
+    const excerptTerms = matchingTerms(result.matchData, [
+      "excerpt",
+      "content",
+    ]);
+    let excerpt = searchExcerpt(result);
+    let excerptRanges = highlightRanges(excerpt, excerptTerms, engine);
 
-	/**
-	 * Show/hide loader
-	 */
-	_showLoader() {
-		if (this.loaderElement) {
-			this.loaderElement.style.display = 'block';
-		}
-		this.isLoading = true;
-	}
+    if (!excerptRanges.length && result.content) {
+      const ranges = highlightRanges(
+        result.content,
+        matchingTerms(result.matchData, ["content"]),
+        engine
+      );
+      if (ranges.length) {
+        const start = Math.max(0, ranges[0][0] - 55);
+        const end = Math.min(
+          result.content.length,
+          Math.max(start + 160, ranges[0][1])
+        );
+        const prefix = start ? "…" : "";
+        excerpt =
+          prefix +
+          result.content.slice(start, end) +
+          (end < result.content.length ? "…" : "");
+        excerptRanges = ranges
+          .filter(([left, right]) => left >= start && right <= end)
+          .map(([left, right]) => [
+            left - start + prefix.length,
+            right - start + prefix.length,
+          ]);
+      }
+    }
+    return { title, titleRanges, excerpt, excerptRanges };
+  }
 
-	_hideLoader() {
-		if (this.loaderElement) {
-			this.loaderElement.style.display = 'none';
-		}
-		this.isLoading = false;
-	}
+  _highlightText(text, ranges) {
+    const tag = highlightTags.has(this.config.highlightTag)
+      ? this.config.highlightTag
+      : "mark";
+    let html = "";
+    let cursor = 0;
+    for (const [start, end] of ranges) {
+      html +=
+        escapeHtml(text.slice(cursor, start)) +
+        `<${tag}>${escapeHtml(text.slice(start, end))}</${tag}>`;
+      cursor = end;
+    }
+    return html + escapeHtml(text.slice(cursor));
+  }
 
-	/**
-	 * Clear results
-	 */
-	_clearResults() {
-		if (this.config.outputElement) {
-			this.config.outputElement.innerHTML = '';
-		}
-	}
+  _resultUrl(value) {
+    if (!value) {
+      return "#";
+    }
+    try {
+      const url = new URL(
+        value,
+        this.config.outputElement.ownerDocument.baseURI
+      );
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return escapeHtml(value);
+      }
+    } catch {
+      // An invalid URL still leaves the result title readable.
+    }
+    return "#";
+  }
 
-	/**
-	 * Show placeholder message
-	 */
-	_showPlaceholder() {
-		if (this.config.outputElement) {
-			this.config.outputElement.innerHTML = `
+  /**
+   * Update index count in search input placeholder
+   */
+  _updateIndexCount() {
+    if (this.config.searchElement && this.indexCount > 0) {
+      const placeholder = `Foxin: Search ${this.indexCount} entries...`;
+      this.config.searchElement.setAttribute("placeholder", placeholder);
+    }
+  }
+
+  /**
+   * Show/hide loader
+   */
+  _showLoader() {
+    if (this.loaderElement) {
+      this.loaderElement.style.display = "block";
+    }
+    this.isLoading = true;
+  }
+
+  _hideLoader() {
+    if (this.loaderElement) {
+      this.loaderElement.style.display = "none";
+    }
+    this.isLoading = false;
+  }
+
+  /**
+   * Clear results
+   */
+  _clearResults() {
+    if (this.config.outputElement) {
+      this._stopTitleAnimations();
+      this.config.outputElement.replaceChildren();
+    }
+  }
+
+  /**
+   * Show placeholder message
+   */
+  _showPlaceholder() {
+    if (this.config.outputElement) {
+      this.config.outputElement.innerHTML = `
                 <div class="foxin-results-header foxin-placeholder">
-                    <p>Start typing to search ${this.indexCount} documents...</p>
+                    <p>Start typing to search ${this.indexCount} entries...</p>
                 </div>
             `;
-		}
-	}
+    }
+  }
 
-	/**
-	 * Show no results message
-	 */
-	_showNoResults() {
-		if (this.config.outputElement) {
-			this.config.outputElement.innerHTML = `
+  /**
+   * Show no results message
+   */
+  _showNoResults() {
+    if (this.config.outputElement) {
+      this.config.outputElement.innerHTML = `
                 <div class="foxin-results-header foxin-no-results">
                     <p>No results found. Try different keywords.</p>
                 </div>
             `;
-		}
-	}
+    }
+  }
 
-	/**
-	 * Show error message
-	 * @param {string} message - Error message
-	 */
-	_showError(message) {
-		if (this.config.outputElement) {
-			this.config.outputElement.innerHTML = `
+  /**
+   * Show error message
+   * @param {string} message - Error message
+   */
+  _showError(message) {
+    if (this.config.outputElement) {
+      this.config.outputElement.innerHTML = `
                 <div class="foxin-error">
-                    <p>Error: ${message}</p>
+                    <p>Error: ${escapeHtml(message)}</p>
                 </div>
             `;
-		}
-	}
+    }
+  }
 
-	/**
-	 * Get DOM element by selector or return if already an element
-	 * @param {HTMLElement|string} elementOrSelector
-	 * @returns {HTMLElement|null}
-	 */
-	_getElement(elementOrSelector) {
-		if (typeof elementOrSelector === 'string') {
-			return document.querySelector(elementOrSelector);
-		}
-		return elementOrSelector;
-	}
+  /**
+   * Get DOM element by selector or return if already an element
+   * @param {HTMLElement|string} elementOrSelector
+   * @returns {HTMLElement|null}
+   */
+  _getElement(elementOrSelector) {
+    if (typeof elementOrSelector === "string") {
+      return document.querySelector(elementOrSelector);
+    }
+    return elementOrSelector;
+  }
 
-	/**
-	 * Show overlay
-	 */
-	_showOverlay() {
-		const overlay = document.getElementById('foxin-overlay');
-			if (overlay) {
-				overlay.style.display = 'block';
-			}
-		}
-	
-	startResultObserver() {
-		const targetNode = this._getElement(this.config.outputElement);
-		if (!targetNode) return;
+  _animateTitles() {
+    const { animation, animationLimit, outputElement } = this.config;
+    if (
+      !animation ||
+      animationLimit <= 0 ||
+      outputElement.ownerDocument.defaultView?.matchMedia?.(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+    ) {
+      return;
+    }
 
-		const observer = new MutationObserver((mutations) => {
-			mutations.forEach((mutation) => {
-				mutation.addedNodes.forEach((node) => {
-					if (node.nodeType === 1) {
-						// Check if the added node is a result itself, or contains results
-						const results = node.classList?.contains(this.config.outputElement.classname)
-							? [node]
-							: Array.from(node.querySelectorAll('.foxin-result'));
+    const titles = outputElement.querySelectorAll(".foxin-result-title-text");
+    for (
+      let i = 0;
+      i < Math.min(titles.length, Math.trunc(animationLimit));
+      i++
+    ) {
+      const title = titles[i];
+      const link = title.parentElement;
+      if (link && !link.hasAttribute("aria-label")) {
+        link.setAttribute("aria-label", title.textContent.trim());
+      }
+      const stop = animation.animateTitle(title);
+      if (typeof stop === "function") {
+        this._titleAnimations.push(stop);
+      }
+    }
+  }
 
-						results.forEach(result => this._animateResult(result));
-					}
-				});
-			});
-		});
-
-		observer.observe(targetNode, { childList: true, subtree: true });
-	}
-	
-	_animateResult(result) {
-		const titleLink = result.querySelector('.foxin-result-title a');
-
-		if (titleLink) {
-			const originalHTML = titleLink.innerHTML;
-			titleLink.innerHTML = '';
-
-			TypeFlow.type(titleLink, originalHTML, {
-				speed: 10,
-				cursor: '',
-				html: true
-			});
-		}
-	}
+  _stopTitleAnimations() {
+    for (const stop of this._titleAnimations.splice(0)) {
+      stop();
+    }
+  }
 }
-const TypeFlow = (() => {
-		const activeInstances = new Map();
 
-		/**
-		 * Generates a unique ID for an element
-		 * @private
-		 */
-		function getInstanceId(element) {
-			if (!element._typeFlowId) {
-				element._typeFlowId = `typeflow_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-			}
-			return element._typeFlowId;
-		}
-
-		/**
-		 * Parse HTML string into parts (text and tags)
-		 * @private
-		 */
-		function parseHTML(html) {
-			const parts = [];
-			const tempDiv = document.createElement('div');
-			tempDiv.innerHTML = html;
-
-			function traverse(node) {
-				if (node.nodeType === 3) {
-					// Text node - split into individual characters
-					const text = node.textContent;
-					for (let i = 0; i < text.length; i++) {
-						parts.push({ type: 'text', content: text[i] });
-					}
-				} else if (node.nodeType === 1) {
-					// Element node - add opening tag
-					const tagName = node.tagName.toLowerCase();
-					let openTag = `<${tagName}`;
-
-					// Add attributes
-					for (let i = 0; i < node.attributes.length; i++) {
-						const attr = node.attributes[i];
-						openTag += ` ${attr.name}="${attr.value}"`;
-					}
-					openTag += '>';
-
-					parts.push({ type: 'tag', content: openTag });
-
-					// Process children
-					for (let i = 0; i < node.childNodes.length; i++) {
-						traverse(node.childNodes[i]);
-					}
-
-					// Add closing tag
-					parts.push({ type: 'tag', content: `</${tagName}>` });
-				}
-			}
-
-			for (let i = 0; i < tempDiv.childNodes.length; i++) {
-				traverse(tempDiv.childNodes[i]);
-			}
-
-			return parts;
-		}
-
-		/**
-		 * Creates a typewriter effect that can be interrupted and restarted
-		 * @param {HTMLElement|string} targetElement - Element or selector to type into
-		 * @param {string} text - Text to type (can be plain text or HTML)
-		 * @param {Object} config - Configuration options
-		 * @param {number} config.speed - Typing speed in ms per character (default: 50)
-		 * @param {number} config.delay - Initial delay before typing starts (default: 0)
-		 * @param {string} config.cursor - Cursor character (default: '|', set to '' to disable)
-		 * @param {boolean} config.cursorBlink - Enable cursor blinking (default: true)
-		 * @param {Function} config.onComplete - Callback when typing completes
-		 * @param {Function} config.onInterrupt - Callback when typing is interrupted
-		 * @param {string} config.mode - 'replace' or 'append' (default: 'replace')
-		 * @param {boolean} config.html - Enable HTML mode to preserve tags (default: false)
-		 * @returns {Object} Control object with stop() method and promise
-		 */
-		function type(targetElement, text, config = {}) {
-			// Normalize target element
-			const target = typeof targetElement === 'string'
-				? document.querySelector(targetElement)
-				: targetElement;
-
-			if (!target) {
-				throw new Error('TypeFlow: Target element not found');
-			}
-
-			// Generate unique instance ID for this target
-			const instanceId = getInstanceId(target);
-
-			// Interrupt any existing animation on this target
-			stop(target);
-
-			// Default configuration
-			const options = {
-				speed: 50,
-				delay: 0,
-				cursor: '|',
-				cursorBlink: true,
-				onComplete: null,
-				onInterrupt: null,
-				mode: 'replace',
-				html: false,
-				...config
-			};
-
-			// Validate text
-			if (typeof text !== 'string') {
-				text = String(text);
-			}
-
-			// Parse HTML if in HTML mode
-			let textParts = [];
-			if (options.html) {
-				textParts = parseHTML(text);
-			} else {
-				// Plain text mode - split into characters
-				textParts = text.split('').map(char => ({ type: 'text', content: char }));
-			}
-
-			// Create control object
-			let isInterrupted = false;
-			let timeoutId = null;
-			let cursorInterval = null;
-
-			const controller = {
-				stop: () => {
-					isInterrupted = true;
-					if (timeoutId) clearTimeout(timeoutId);
-					if (cursorInterval) clearInterval(cursorInterval);
-					activeInstances.delete(instanceId);
-					if (options.onInterrupt) {
-						options.onInterrupt();
-					}
-				},
-				promise: null
-			};
-
-			// Store active instance
-			activeInstances.set(instanceId, controller);
-
-			// Create the typing promise
-			controller.promise = new Promise((resolve, reject) => {
-				const typeCharacter = async (index) => {
-					if (isInterrupted) {
-						reject(new Error('Typing interrupted'));
-						return;
-					}
-
-					if (index <= textParts.length) {
-						// Build current content
-						let displayContent = '';
-						for (let i = 0; i < index; i++) {
-							const part = textParts[i];
-							if (part.type === 'text') {
-								displayContent += part.content;
-							} else if (part.type === 'tag') {
-								displayContent += part.content;
-							}
-						}
-
-						// Add cursor if enabled
-						if (options.cursor) {
-							displayContent += options.cursor;
-						}
-
-						// Update element
-						if (options.html) {
-							target.innerHTML = displayContent;
-						} else {
-							target.textContent = displayContent;
-						}
-
-						if (index < textParts.length) {
-							// Determine delay for next character
-							const currentPart = textParts[index];
-							const delay = currentPart.type === 'tag' ? 0 : options.speed;
-
-							timeoutId = setTimeout(() => typeCharacter(index + 1), delay);
-						} else {
-							// Typing complete
-							let finalContent = '';
-							for (let i = 0; i < textParts.length; i++) {
-								const part = textParts[i];
-								finalContent += part.content;
-							}
-
-							if (options.cursor && options.cursorBlink) {
-								// Blinking cursor after completion with space placeholder
-								let cursorVisible = true;
-								cursorInterval = setInterval(() => {
-									const cursorChar = cursorVisible ? options.cursor : '\u00A0';
-									if (options.html) {
-										target.innerHTML = finalContent + cursorChar;
-									} else {
-										target.textContent = finalContent + cursorChar;
-									}
-									cursorVisible = !cursorVisible;
-								}, 530);
-							} else {
-								if (options.html) {
-									target.innerHTML = finalContent;
-								} else {
-									target.textContent = finalContent;
-								}
-							}
-
-							activeInstances.delete(instanceId);
-							if (options.onComplete) {
-								options.onComplete();
-							}
-							resolve(text);
-						}
-					}
-				};
-
-				// Start typing after delay
-				if (options.delay > 0) {
-					timeoutId = setTimeout(() => typeCharacter(0), options.delay);
-				} else {
-					typeCharacter(0);
-				}
-			});
-
-			return controller;
-		}
-		
-		/**
-		 * Helper function to check if logcad is availible in the global scope
-		 * @returns {boolean}
-		 * @private
-		 */
-
-		function isLogcadAvailable() {
-			return typeof logcad !== 'undefined';
-		}
-
-		/**
-		 * Stops typing animation on a specific element
-		 * @param {HTMLElement|string} targetElement - Element or selector
-		 */
-		function stop(targetElement) {
-			const target = typeof targetElement === 'string'
-				? document.querySelector(targetElement)
-				: targetElement;
-
-			if (!target) return;
-
-			const instanceId = getInstanceId(target);
-			const instance = activeInstances.get(instanceId);
-
-			if (instance) {
-				instance.stop();
-			}
-		}
-
-		/**
-		 * Stops all active typing animations
-		 */
-		function stopAll() {
-			activeInstances.forEach(instance => instance.stop());
-			activeInstances.clear();
-		}
-
-		/**
-		 * Check if an element has an active typing animation
-		 * @param {HTMLElement|string} targetElement - Element or selector
-		 * @returns {boolean}
-		 */
-		function isTyping(targetElement) {
-			const target = typeof targetElement === 'string'
-				? document.querySelector(targetElement)
-				: targetElement;
-
-			if (!target) return false;
-
-			const instanceId = getInstanceId(target);
-			return activeInstances.has(instanceId);
-		}
-
-		// Public API
-		return {
-			type,
-			stop,
-			stopAll,
-			isTyping
-		};
-	}
-)();
-
-/** ********************************************************
- * MutationObserver to watch for new search results and apply typewriter effect
- * on result titles, scores, categories, and collections.  */
-// const observer = new MutationObserver((mutations) => {
-// 	mutations.forEach((mutation) => {
-// 		mutation.addedNodes.forEach((node) => {
-// 			if (node.nodeType === 1) {
-// 				// Check both: is this node a result, OR does it contain results?
-// 				const results = node.classList?.contains(this.config.outputElement.classname) // because only 1 non  use classname
-// 					? [node] : Array.from(node.querySelectorAll('.foxin-result'));
-
-// 				results.forEach(result => {
-// 					const titleLink = result.querySelector('.foxin-result-title a');
-// 					if (titleLink) {
-// 						const originalHTML = titleLink.innerHTML; // Use innerHTML instead
-// 						titleLink.innerHTML = ''; // Clear it
-// 						TypeFlow.type(titleLink, originalHTML, {
-// 							speed: 10,
-// 							cursor: '',
-// 							html: true
-// 						});
-// 					}
-// 				});
-// 			}
-// 		});
-// 	});
-// });
-
-// /** Start observing the results container */
-// const targetNode = document.querySelector(this.config.outputElement.selector);
-// if (targetNode) {
-// 	observer.observe(targetNode, {
-// 		childList: true,
-// 		subtree: true
-// 	});
-// }
-
-// *************************************************
-// ES6 Module Exports //
-// *************************************************
 export default { FoxinSearch };
+export { FoxinSearch, createFoxinAnimationTypeflow, createFoxinLoggerLogcad, prebuildFoxinSearchIndex };
 
-
-// *************************************************
-// ES6 Named Exports
-// *************************************************
-export { FoxinSearch };
-
-
-// *************************************************
-// Make globally available for direct browser use
-// *************************************************
-
-if (typeof window !== 'undefined') {
-	window.FoxinSearch = FoxinSearch;
+if (typeof window !== "undefined") {
+  window.FoxinSearch = FoxinSearch;
 }

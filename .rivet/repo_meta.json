@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "provider": "github",
+  "scope": "project",
+  "project": {
+    "description": "Client-side search for static sites, powered by Lunr.",
+    "topics": [
+      "lunr",
+      "search",
+      "static-site-generator",
+      "hugo",
+      "jekyll",
+      "eleventy",
+      "esm",
+      "umd"
+    ]
+  },
+  "labels": [
+    {
+      "name": "scope::animation",
+      "description": "TypeFlow adapter and result-title animation.",
+      "color": "#9467bd",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::accessibility",
+      "description": "Keyboard navigation, ARIA behavior, and reduced-motion handling.",
+      "color": "#17becf",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "scope::performance",
+      "description": "Bundle size, index payload size, and rendering efficiency.",
+      "color": "#bcbd22",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "scope::tests",
+      "description": "Unit, integration, and coverage tests.",
+      "color": "#198754",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::build",
+      "description": "Vite, Rollup, package exports, generated bundles, and build configuration.",
+      "color": "#fd7e14",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "scope::release",
+      "description": "Versions, publishing, release metadata, distribution assets, and validation.",
+      "color": "#6f42c1",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::docs",
+      "description": "README files, API references, guides, architecture notes, and changelogs.",
+      "color": "#0d6efd",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::ui",
+      "description": "Documentation layout, styling, navigation, and visual behavior.",
+      "color": "#e377c2",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::branding",
+      "description": "Logos, badges, favicons, author metadata, and project identity assets.",
+      "color": "#6c757d",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::ci",
+      "description": "Continuous integration, pipeline configuration, quality gates, and automated checks.",
+      "color": "#6610f2",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::core-library",
+      "description": "Lunr queries, section results, and rendering.",
+      "color": "#C2410C",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::index",
+      "description": "JSON records, front matter, and prebuilt indexes.",
+      "color": "#11645D",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "scope::theme",
+      "description": "Search widget themes and standalone examples.",
+      "color": "#8A4B17",
+      "textColor": "#FFFFFF"
+    }
+  ]
+}

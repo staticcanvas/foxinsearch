@@ -1,0 +1,68 @@
+{{- /* The site version comes from the checkout. Install examples pin the published package. */ -}}
+{{- $released := hugo.Data.package.version -}}
+{{- $package := "@staticcanvas/foxinsearch" -}}
+{{- $mount := `const search = new FoxinSearch({ searchDataUrl: "./search.json" });
+await search.init();` -}}
+{{- $browser := `<label for="foxin-input">Search this site</label>
+<input id="foxin-input" type="search">
+<div id="foxin-results"></div>
+
+<script src="%s"></script>
+<script src="%s"></script>
+<script>
+  const search = new window.FoxinSearch({ searchDataUrl: "./search.json" });
+  search.init();
+</script>` -}}
+{{- $npmModule := printf `import lunr from "lunr";
+import { FoxinSearch } from "%s";
+
+globalThis.lunr = lunr;
+
+%s` $package $mount -}}
+{{- $typeflowModule := printf `import lunr from "lunr";
+import TypeFlow from "@staticcanvas/typeflow";
+import { FoxinSearch, createFoxinAnimationTypeflow } from "%s";
+
+const search = new FoxinSearch({
+  lunr,
+  searchDataUrl: "./search.json",
+  animation: createFoxinAnimationTypeflow(TypeFlow),
+});
+await search.init();` $package -}}
+{{- $methods := slice
+  (dict "id" "npm" "label" "npm" "summary" "Install Foxinsearch and Lunr, then run the module in your browser bundle."
+    "command" (printf "npm install %s@%s lunr" $package $released)
+    "sample" $npmModule "language" "js")
+  (dict "id" "jsdelivr" "label" "jsDelivr" "summary" "Paste this markup into a page and serve it over HTTP."
+    "sample" (printf $browser "https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js" (printf "https://cdn.jsdelivr.net/npm/%s@%s/dist/foxinsearch.min.js" $package $released)) "language" "html")
+  (dict "id" "jsr" "label" "JSR" "summary" "Install through JSR and run the ESM entry point in your browser bundle."
+    "command" (printf "npx jsr add %s@%s\nnpm install lunr" $package $released)
+    "sample" $npmModule "language" "js")
+  (dict "id" "unpkg" "label" "UNPKG" "summary" "Load the browser bundle from UNPKG without a bundler."
+    "sample" (printf $browser "https://unpkg.com/lunr@2.3.9/lunr.min.js" (printf "https://unpkg.com/%s@%s/dist/foxinsearch.min.js" $package $released)) "language" "html")
+  (dict "id" "typeflow" "label" "TypeFlow" "summary" "Add optional result-title animation to Foxinsearch."
+    "command" (printf "npm install %s@%s @staticcanvas/typeflow lunr" $package $released)
+    "sample" $typeflowModule "language" "js")
+-}}
+{{- $gettingStarted := site.GetPage "/getting-started" -}}
+<section class="install-section" aria-labelledby="install-title" data-install-tabs>
+  <h2 id="install-title">Install Foxinsearch</h2>
+  <div class="install-tab-list" role="tablist" aria-label="Installation methods" hidden>
+    {{ range $methods }}
+    <button type="button" id="install-tab-{{ .id }}" role="tab" aria-controls="install-panel-{{ .id }}">{{ .label }}</button>
+    {{ end }}
+  </div>
+  {{ range $methods }}
+  <section class="install-panel prose" id="install-panel-{{ .id }}" data-install-panel>
+    <h3>{{ .label }}</h3>
+    <p>{{ .summary }}
+      {{- if eq .language "js" }}
+      Add the <a href="{{ $gettingStarted.RelPermalink }}#use-script-tags">search input and results container</a> before initializing it.
+      {{- end }}
+    </p>
+    {{ with .command }}{{ highlight . "sh" "" }}{{ end }}
+    {{ highlight .sample .language "" }}
+  </section>
+  {{ end }}
+  <p class="install-index-hint">Serve a <a href="{{ $gettingStarted.RelPermalink }}#add-a-sample-index">sample search.json</a> next to your page to try it.</p>
+</section>

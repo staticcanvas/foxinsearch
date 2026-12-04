@@ -1,0 +1,249 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+    tags: ['v[0-9]*', '[0-9]*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the selected version tag
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foxinsearch-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' && github.ref != 'refs/heads/main' }}
+
+env:
+  NODE_VERSION: '24.18.0'
+  BUN_VERSION: '1.3.14'
+  DENO_VERSION: '2.9.6'
+  HUGO_VERSION: '0.171.0'
+  JSR_VERSION: '0.14.3'
+
+jobs:
+  build:
+    name: Lint, build and validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Use the commit timestamp for release bundles
+        run: echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npm run release:prepare
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Install and exercise the npm tarball
+        run: |
+          consumer="$(mktemp -d)"
+          npm install --prefix "$consumer" --no-audit --no-fund --ignore-scripts "$PWD"/release-assets/*.tgz
+          printf '[{"title":"Sample","url":"/sample/","content":"Foxinsearch CI"}]\n' > "$consumer/documents.json"
+          "$consumer/node_modules/.bin/foxinsearch-index" "$consumer/documents.json" "$consumer/search-index.json"
+          cd "$consumer"
+          bun x --bun --no-install --package @staticcanvas/foxinsearch foxinsearch-index - build/search-index.json < documents.json
+          cmp search-index.json build/search-index.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import lunr from 'lunr';
+          import { FoxinSearch, createFoxinAnimationTypeflow, createFoxinLoggerLogcad } from '@staticcanvas/foxinsearch';
+          const payload = JSON.parse(readFileSync('search-index.json', 'utf8'));
+          assert.equal(payload.documents.length, 1);
+          assert.equal(lunr.Index.load(payload.index).search('foxinsearch')[0].ref, '0');
+          assert.equal(typeof FoxinSearch, 'function');
+          assert.equal(typeof createFoxinAnimationTypeflow, 'function');
+          assert.equal(typeof createFoxinLoggerLogcad, 'function');
+          JS
+      - name: Validate the JSR package
+        working-directory: dist/foxinsearch
+        run: npx --yes "jsr@$JSR_VERSION" publish --dry-run --allow-dirty
+      - name: Generate documentation for the staged JSR entry point
+        run: |
+          package="$(mktemp -d)"
+          cp -R dist/foxinsearch/. "$package/"
+          cd "$package"
+          entry="$(node -p "JSON.parse(require('fs').readFileSync('jsr.jsonc')).exports['.']")"
+          npx --yes "deno@$DENO_VERSION" doc --json "$entry" > "$RUNNER_TEMP/jsr-docs.json"
+          node --input-type=module - "$RUNNER_TEMP/jsr-docs.json" <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const docs = readFileSync(process.argv[2], 'utf8');
+          JSON.parse(docs);
+          for (const name of ['FoxinSearch', 'createFoxinAnimationTypeflow', 'createFoxinLoggerLogcad', 'prebuildFoxinSearchIndex']) {
+            assert(docs.includes(`"${name}"`), `Missing from JSR documentation: ${name}`);
+          }
+          JS
+      - name: Install Hugo
+        run: |
+          directory="$(mktemp -d)"
+          archive="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+          curl --fail --silent --show-error --location "$base/$archive" --output "$directory/$archive"
+          curl --fail --silent --show-error --location "$base/hugo_${HUGO_VERSION}_checksums.txt" --output "$directory/checksums.txt"
+          (cd "$directory" && grep -F "  $archive" checksums.txt | sha256sum --check --strict)
+          tar -xzf "$directory/$archive" -C "$directory" hugo
+          echo "$directory" >> "$GITHUB_PATH"
+      - uses: actions/configure-pages@v6
+        id: pages
+        if: github.repository == 'staticcanvas/foxinsearch' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Build and validate Hugo search
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          if [[ -n "$PAGES_BASE_URL" ]]; then
+            npm run docs:build -- --baseURL "${PAGES_BASE_URL%/}/"
+          else
+            npm run docs:build
+          fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { existsSync, readFileSync } from 'node:fs';
+          const base = new URL(process.env.PAGES_BASE_URL || 'https://staticcanvas.github.io/foxinsearch/');
+          const prefix = base.pathname.replace(/\/?$/, '/');
+          const documents = JSON.parse(readFileSync('public/search.json', 'utf8'));
+          assert(documents.length > 0);
+          for (const document of documents) {
+            assert(document.url.startsWith(prefix), document.url);
+            assert(existsSync(`public/${document.url.slice(prefix.length)}index.html`), document.url);
+          }
+          JS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: |
+            dist/foxinsearch/
+            release-assets/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outcome == 'success'
+        with:
+          path: public/
+
+  publish:
+    name: Publish npm and JSR
+    if: >-
+      github.repository == 'staticcanvas/foxinsearch' &&
+      github.ref_type == 'tag' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    concurrency:
+      group: foxinsearch-package-publish
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-package
+      - name: Verify release checksums
+        working-directory: release-assets
+        run: sha256sum --check --strict SHA256SUMS
+      - name: Match the staged JSR README to the checked npm tarball
+        run: tar -xOf release-assets/*.tgz package/README.md | cmp - dist/foxinsearch/README.md
+      - name: Publish the checked npm tarball
+        run: |
+          version="$(node -p "require('./dist/foxinsearch/package.json').version")"
+          registry="https://registry.npmjs.org/@staticcanvas%2Ffoxinsearch"
+          status="$(curl --silent --show-error --retry 3 --output "$RUNNER_TEMP/npm-version.json" --write-out '%{http_code}' "$registry/$version")"
+          case "$status" in
+            200)
+              node --input-type=module - "$RUNNER_TEMP/npm-version.json" "$version" release-assets/*.tgz <<'JS'
+              import assert from 'node:assert/strict';
+              import { createHash } from 'node:crypto';
+              import { readFileSync } from 'node:fs';
+              const [manifest, version, tarball] = process.argv.slice(2);
+              const published = JSON.parse(readFileSync(manifest, 'utf8'));
+              const integrity = 'sha512-' + createHash('sha512').update(readFileSync(tarball)).digest('base64');
+              assert.equal(published.version, version);
+              assert.equal(published.dist.integrity, integrity, 'npm already has different bytes for this version. Use a new package version.');
+              JS
+              echo "npm already has the verified $version tarball."
+              ;;
+            404)
+              dist_tag=latest
+              if [[ "${version%%+*}" == *-* ]]; then dist_tag=next; fi
+              npm publish --access public --tag "$dist_tag" "$PWD"/release-assets/*.tgz
+              ;;
+            *)
+              echo "npm version check failed with HTTP $status." >&2
+              exit 1
+              ;;
+          esac
+      - name: Publish the checked JSR package
+        working-directory: dist/foxinsearch
+        run: npx --yes "jsr@$JSR_VERSION" publish --allow-dirty
+
+  github-release:
+    name: Attach assets and publish GitHub release
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-package
+      - name: Verify release checksums
+        working-directory: release-assets
+        run: sha256sum --check --strict SHA256SUMS
+      - name: Upload verified release assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/publish-github-release.mjs
+
+  pages:
+    name: Deploy GitHub Pages
+    if: github.repository == 'staticcanvas/foxinsearch' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: foxinsearch-pages-production
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

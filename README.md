@@ -1,441 +1,168 @@
-
 <div align="center">
-  <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/foxinsearch/dist/png/foxinsearch-128x128.png">
-  <h1><strong>FoxinSearch</strong></h1>
-  Lightweight client-side search engine for static sites using <code>Lunr.js</code>. Perfect for <b>Jekyll</b>, <b>Hugo</b>, and other static site generators.
-  <br>
-  <br>
+
+<img src="https://bucket.s3.silvercottage.dev/logos/foxinsearch/dist/svg/foxinsearch-logo-original.svg" width="128" height="128" alt="Foxinsearch logo" />
+
+# **Foxinsearch**
+
+_Client-side search for static sites, powered by Lunr._
+
+[![MIT License](https://img.shields.io/badge/license-MIT-c2410c?style=flat-square&logo=github&labelColor=151515&logoColor=ffad66)](LICENSE)
+[![GitHub Actions](https://img.shields.io/badge/CI-GitHub_Actions-c2410c?style=flat-square&logo=githubactions&labelColor=151515&logoColor=ffad66)](https://github.com/staticcanvas/foxinsearch/actions)
+[![GitHub issues](https://img.shields.io/github/issues/staticcanvas/foxinsearch?style=flat-square&logo=github&labelColor=151515&color=c2410c&logoColor=ffad66)](https://github.com/staticcanvas/foxinsearch/issues)
+[![GitHub releases](https://img.shields.io/badge/GitHub-Releases-c2410c?style=flat-square&logo=github&labelColor=151515&logoColor=ffad66)](https://github.com/staticcanvas/foxinsearch/releases)
+
+[![npm version](https://img.shields.io/npm/v/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=151515&color=c2410c&logoColor=ffad66)](https://www.npmjs.com/package/@staticcanvas/foxinsearch)
+[![npm weekly downloads](https://img.shields.io/npm/dw/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=151515&color=c2410c&logoColor=ffad66)](https://www.npmjs.com/package/@staticcanvas/foxinsearch)
+[![JSR version](https://img.shields.io/jsr/v/%40staticcanvas/foxinsearch?style=flat-square&logo=jsr&labelColor=151515&color=c2410c&logoColor=ffad66)](https://jsr.io/@staticcanvas/foxinsearch)
+[![jsDelivr](https://img.shields.io/badge/CDN-jsDelivr-c2410c?style=flat-square&logo=jsdelivr&labelColor=151515&logoColor=ffad66)](https://www.jsdelivr.com/package/npm/@staticcanvas/foxinsearch)
+
+[![Documentation](https://img.shields.io/badge/docs-get_started-c2410c?style=flat-square&labelColor=151515)](docs/content/getting-started.md)
+[![API reference](https://img.shields.io/badge/docs-API_reference-c2410c?style=flat-square&labelColor=151515)](docs/content/api.md)
+
 </div>
-
-
-
-
-[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/foxinsearch?style=flat-square&logo=gitlab&labelColor=000087&color=0087ff&logoColor=00ffff)](https://gitlab.com/staticcanvas) [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/foxinsearch?style=flat-square&logo=gitlab&labelColor=000087&color=0087ff&logoColor=00ffff)](https://gitlab.com/staticcanvas) [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/foxinsearch?style=flat-square&logo=gitlab&labelColor=000087&color=0087ff&logoColor=00ffff)](https://gitlab.com/staticcanvas) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch) [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/foxinsearch?style=flat-square&logo=jsr&labelColor=000087&color=0087ff&logoColor=00ffff)](https://jsr.io/%40staticcanvas/foxinsearch) [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/foxinsearch?style=flat-square&logo=jsdelivr&labelColor=000087&color=0087ff&logoColor=00ffff)](https://cdn.jsdelivr.net/package/npm/foxinsearch) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch) [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch) [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/foxinsearch?style=flat-square&logo=npm&labelColor=000087&color=0087ff&logoColor=00ffff)](https://www.npmjs.com/package/foxinsearch)
 
 ---
 
+## **Overview**
+
+Foxinsearch connects a JSON index to a search input and a results container you provide. Lunr runs in the browser and ranks matching pages by relevance.
+
+<details>
+<summary><strong>Table of contents</strong></summary>
+
+- [Overview](#overview)
+- [Features](#features)
+- [Index builder](#index-builder)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Build from source](#build-from-source)
+- [Acknowledgments](#acknowledgments)
+- [Resources](#resources)
+- [Contributing](#contributing)
+- [Links](#links)
+- [Development and npm scripts](#development-and-npm-scripts)
+- [License](#license)
+
+</details>
+
 ## **Features**
- 
-* ***Search Functionality***
 
-  - Uses **Lunr.js** for full-text search
-  - Filters by **tag**, **category**, **title**, **excerpt**, **collection**, **nav_enabled**
-  - Real-time search as you type
-  - Configurable minimum search length
-  - Score-based ranking for relevant results
-
-* ***Index Management***
-
-  - Displays index count in search input placeholder
-  - Loads search data from JSON file
-  - Builds search index on initialization
-  - Efficient client-side indexing
-
-* ***Result Display***
-
-  - Highlights search terms in results
-  - Shows title, excerpt, category, and tags
-  - Configurable maximum results
-  - Clean, customizable output
-
-* ***Debug Logging***
-
-  - Comprehensive console.log statements throughout using custom debug utils
-  - Tracks initialization, search operations, and results
-  - Easy debugging and development
+- **Lunr search** supports full-text matching and field queries such as `title:install`.
+- **Heading search and match highlighting** link to individual sections and show the words Lunr matched.
+- **Tag and category filters** narrow results using front matter arrays and exact matches for dropdowns.
+- **Pinned pages and icons** give visitors useful links before they type, with a configurable icon provider.
+- **Configurable results** include term highlighting, excerpts, and a result limit.
+- **Prebuilt indexes** move Lunr index construction into your site build.
+- **Styled diagnostics** can report indexing and search events through the optional [Logcad adapter](docs/content/api.md#styled-diagnostics-with-logcad).
+- **Optional TypeFlow animation** offers configurable title reveals with timing, cursors, and reduced-motion support.
 
 ## **Installation**
 
-* **CDN**:    
-   - Link from a ***jsdelivr*** CDN
-   - Link from a ***unpkg*** CDN
-      > If you used a `CDN` link, you're good to go! `foxinsearch` will be available in the global scope via `window.foxinsearch` functions available in the global scope in browser environment.
-  
-  - if you use a `CND` with `type=module`:
-    ```javascript
-    import * as foxinsearch from 'https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.js';
-    // foxinsearch is now available in the global scope via `window.foxinsearch`
-    ```
-
-* **NPM**: `npm install foxinsearch@latest --save --save-dev`
-    - Add `foxinsearch` as a devDependency and don't forget to add it in your `package.json` dependencies.
-    - Use: 
-      ```javascript
-      import * as foxinsearch from 'foxinsearch';`
-      ```
->  \
-> **🛑 Requirements**: \
-Node.js for local builds; runs in modern browsers that provide `console`, `localStorage`, and `CustomEvent`.
-
-
-## 🌐 CDNS
-
-Packages are available on ***npm*** by related ***jsdilver*** and unpkg cdns.
-
-| ***JSDELIVR***          | LINK                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| **USD**                 | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.js`         |
-| **USD minified**        | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.min.js`     |
-| **ESM Module**          | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch/+esm'`      |
-| **ESM Module minified** | `https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.min.js` |
-
-| ***UNPKG***             | LINK                                                                      |
-| ----------------------- | ------------------------------------------------------------------------- |
-| **USD**                 | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.js`         |
-| **USD minified**        | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.min.js`     |
-| **ESM Module minified** | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.min.js` |
-| **ESM Module**          | `https://unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.min.js` |
-
-
-## 🟢 **Quick Start**
-
-- **Vanilla(`UMD(browser)`)** via `<script src="path|url">` tag: will be available in the global scope via `window.foxinsearch`.
-  ```html
-  <script src="path/to/foxinsearch.js"></script>
-  <!-- or via cdn: jsdelivr -->
-  <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@0.3.0/dist/foxinsearch.js"></script>
-  <!-- or via cdn: unpkg -->
-  <script src="https://unpkg.com/@staticcanvas/foxinsearch@0.3.0/dist/foxinsearch.js"></script>
-  ```
-  ```javascript
-  // Initialize
-  const foxin = new FoxinSearch({
-      searchElement: '#foxin-input',    // search input element
-      outputElement: '#foxin-results',  // results output element
-      loaderElement: '#foxin-loader',   // loading indicator element
-      searchDataUrl: 'search.json',
-      tag: '',
-      category: '',
-      searchTerm: '',
-      minSearchLength: 1,
-      maxResults: 20,
-      highlightTag: 'mark',
-      poweredbyBadge: true,  // Disable powered by badge
-  });
-
-  // Set up search
-  foxin.init();
-  ```
-
-- **ESM6 Module(`ESM6(browser)` with `type="module"`)**: import from file or cdn and walla!
-
-  ```javascript
-  import * as foxinsearch from 'path/to/foxinsearch.esm.js';
-  // or
-  import * as foxinsearch from 'https://cdn.jsdelivr.net/npm/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.js';
-  // or 
-  import * as foxinsearch from 'https://cdn.unpkg.com/@staticcanvas/foxinsearch@{version}/dist/foxinsearch.esm.js';
-
-  // Initialize
-  const foxin = new FoxinSearch({
-      searchElement: '#foxin-input',    // search input element
-      outputElement: '#foxin-results',  // results output element
-      loaderElement: '#foxin-loader',   // loading indicator element
-      searchDataUrl: 'search.json',
-      tag: '',
-      category: '',
-      searchTerm: '',
-      minSearchLength: 1,
-      maxResults: 20,
-      highlightTag: 'mark',
-      poweredbyBadge: true,  // Disable powered by badge
-  });
-
-  // Set up search
-  foxin.init();
-  ```
-
-
-## Usage
-
-### Constructor Defaults
-
-| Default constructor options | Options             | Description                                   |
-| --------------------------- | ------------------- | --------------------------------------------- |
-| searchElement               | `#foxin-input`      | The search input element                      |
-| outputElement               | `#foxin-results`    | The results output element                    |
-| loaderElement               | `#foxin-loader`     | The loading indicator element                 |
-| tag                         | ''                  | default tag to filter by                      |
-| category                    | ''                  | default catagory to filter by                 |
-| collection                  | ''                  | default collection to filder by               |
-| searchTerm                  | ''                  | initial search term                           |
-| searchDataUrl               | `/search-data.json` | url to load search data                       |
-| minSearchLength             | `2`                 | Minimum search string length                  |
-| maxResults                  | `20`                | Maximum number of search results              |  |
-| highlightTag                | `mark`              | HTML tag to use for highlighting search terms |
-| poweredbyBadge              | `true`              | Display powered by badge                      |
-| debug                       | `false`             | Enable debug mode                             |
-
-### Initialize with defaults
-
-```js
-// Initialize with 
-const foxin = new FoxinSearch();
-// Set up search
-foxin.init();
-// search 
-foxin.search('javascript');
+```sh
+npm install @staticcanvas/foxinsearch@0.4.0 lunr
 ```
 
-### Advanced Example
+Foxinsearch needs Lunr available when you initialize it. See [Get started](docs/content/getting-started.md) for the browser script option.
 
-```js
-const foxin = new FoxinSearch({
-    searchElement: '#foxin-input',    // search input element
-    outputElement: '#foxin-results',  // results output element
-    loaderElement: '#foxin-loader',   // loading indicator element
-    searchDataUrl: 'search.json',
-    tag: '',
-    category: '',
-    searchTerm: '',
-    minSearchLength: 1,
-    maxResults: 20,
-    highlightTag: 'mark',
-    poweredbyBadge: true,  // Disable powered by badge
-});
+## **Quick start**
 
-// Initialize with filters
-foxin.init(
-    '#search-input',
-    'react',
-    'tutorial',
-    'frontend',
-    '#results',
-    '#loader'
-);
-
-// Perform manual search
-search.search('javascript', 'beginner', 'programming');
-
-// Clear search
-search.clear();
-```
-
-### Target HTML structure:
+Add a labelled search input and a results container to the page.
 
 ```html
-<!-- FOXIN SEARCH CONTAINER -->
-<div class="foxin-container" id="foxin-container">
-    <div class="foxin-overlay" id="foxin-overlay"></div>
-    <input class="foxin-input" type="text" id="foxin-input" placeholder="Foxin Search...">
-    <div class="foxin-loader" id="foxin-loader" style="display: none;">loading...</div>
-    <div class="foxin-results" id="foxin-results"></div>
-</div>
-<!-- FOXIN SEARCH CONTAINER -->
+<label for="foxin-input">Search this site</label>
+<input id="foxin-input" type="search" />
+<div id="foxin-results"></div>
 ```
 
----
+Run the browser module after those elements exist.
 
-## 📚 API Reference
+```js
+import lunr from "lunr";
+import { FoxinSearch } from "@staticcanvas/foxinsearch";
 
-### Methods
+globalThis.lunr = lunr;
 
-#### `constructor( {options} )`
-
-Initializes the search functionality and sets up event listeners, loading the search data from the specified URL.
-
-> !TODO: move init method to constructor allowing single line initialization 
-
-**Parameters:**
-- `loaderElement` - Loading indicator element or selector
-- `outputElement` - Results container element or selector
-- `inputElement` - Search input element or selector
-- `minSearchLength` - Minimum search string length
-- `searchDataUrl` - URL to load search data
-- `searchElement` - Search input element or selector
-- `searchTerm` - Initial search term (optional)
-- `tag` - Filter by tag (optional)
-- `category` - Filter by category (optional)
-- `outputElement` - Results container element or selector
-- `loaderElement` - Loading indicator element or selector (optional)
-- `resultsElement` - Results container element or selector (optional)
-
-**Returns:** `Promise<void>`
-
-#### `search(term, tag, category)`
-
-Performs a manual search operation.
-
-**Parameters:**
-- `term` - Search term
-- `tag` - Filter by tag (optional)
-- `category` - Filter by category (optional)
-
-**Returns:** `Array` - Search results
-
-#### `clear()`
-
-Clears the current search and results.
-
-**Returns:** `void`
-
-#### `getIndexCount()`
-
-Returns the number of items in the search index.
-
-**Returns:** `number`
-
----
-
-## 📄 JSON Data Format
-
-Your search data JSON file should follow this format:
-
-```json
-[
-  {
-    "title": "How to Use JavaScript",
-    "content": "Full content text for indexing...",
-    "excerpt": "Brief description of the content...",
-    "url": "/posts/javascript-guide/",
-    "category": "programming",
-    "tags": ["javascript", "tutorial", "beginner"],
-    "collection": "docs",
-    "nav_enabled" : true
-  },
-  {
-    "title": "Advanced React Patterns",
-    "content": "Complete article content...",
-    "excerpt": "Learn advanced React patterns...",
-    "url": "/posts/react-patterns/",
-    "category": "frontend",
-    "tags": ["react", "javascript", "advanced"],
-    "collection": "docs",
-    "nav_enabled" : true
-  }
-]
+const search = new FoxinSearch({ searchDataUrl: "./search.json" });
+await search.init();
 ```
 
-### Required Fields
+Serve `search.json` beside the page. The index is an array of records with `title`, `url`, and `content`. Set `excerpt` to control the displayed summary. Follow the [index guide](docs/content/index-format.md) for a complete record and a Hugo generator.
 
-- `title` - The title of the content
-- `content` - Full text content (used for search indexing)
-- `url` - Link to the content
-- `excerpt` - Short description (displayed in results)
+## **Build from source**
 
-### Optional Fields
-
-- `category` - Content category for filtering
-- `tags` - Array of tags for filtering
-- `collection` - Content collection for filtering
-- `search_exclude` - Set to `true` to exclude from search
-
----
-
-## 💡 Examples
-
-### Jekyll Integration
-
-Create a `search.json` file in your Jekyll site:
-
-> `_data/search.json`
-
-```go
----
-layout: none
-permalink: /search.json
----
-
-{%- comment -%}
-This template generates a JSON array of all indexable site content:
-- Posts
-- Pages
-- All custom collections defined in _config.yml
-Items can be excluded by setting `search_exclude: true` in front matter.
-{%- endcomment -%}
-
-{%- assign collections = site.collections | map: "label" -%}
-{%- assign documents = site.posts | where_exp: "item", "item.search_exclude != true" -%}
-
-{%- comment -%}
-Iterate through all collections dynamically (excluding 'posts' and 'data')
-and merge their documents into a single array.
-{%- endcomment -%}
-{%- for collection in collections -%}
-  {%- assign coll = site[collection] -%}
-  {%- if coll and collection != "posts" and collection != "data" -%}
-    {%- assign valid_items = coll | where_exp: "item", "item.search_exclude != true" -%}
-    {%- assign documents = documents | concat: valid_items -%}
-  {%- endif -%}
-{%- endfor -%}
-
-{%- comment -%}
-Add HTML pages as well, excluding the search file itself and excluded pages.
-{%- endcomment -%}
-{%- assign html_pages = site.html_pages | where_exp: "item", "item.search_exclude != true and item.url != '/search.json'" -%}
-{%- assign documents = documents | concat: html_pages -%}
-
-[
-{%- for item in documents -%}
-  {
-    "title": {{ item.title | default: item.name | jsonify }},
-    "url": {{ item.url | relative_url | jsonify }},
-    "collection": {{ item.collection | default: "pages" | jsonify }},
-    "excerpt": {{ item.content | strip_html | strip_newlines | replace: '\n', ' ' | normalize_whitespace | jsonify }},
-    "tags": {{ item.tags | default: empty | jsonify }},
-    "category": {{ item.category | default: empty | jsonify }}
-  }{% unless forloop.last %},{% endunless %}
-{%- endfor -%}
-]
-
+```sh
+git clone https://github.com/staticcanvas/foxinsearch.git
+cd foxinsearch
+npm ci
+npm run lint
+npm test
+npm run build
 ```
 
-### Hugo Integration
+To test changes from a checkout, run `npm pack` in `dist/foxinsearch/` and install the tarball in a test project.
 
-Create a `search.json` template:
+For the docs preview, install Hugo 0.171.0 and run `npm run docs:serve`. The docs use Foxinsearch to search their own content.
 
-```go
-{{- $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections -}}
-{{- $list := slice -}}
-{{- range $pages -}}
-  {{- $list = $list | append (dict
-    "title" .Title
-    "content" .Plain
-    "excerpt" .Summary
-    "url" .Permalink
-    "category" .Section
-    "tags" .Params.tags
-  ) -}}
-{{- end -}}
-{{- $list | jsonify -}}
+## **Index builder**
+
+Generate a Lunr index from your site's JSON records. With Foxinsearch installed, run the CLI with Bun.
+
+```sh
+bun x --bun --no-install --package @staticcanvas/foxinsearch foxinsearch-index public/search.json public/search-index.json
 ```
 
-# Roadmap
+The [index guide](docs/content/index-format.md#prebuild-a-large-index) covers piping JSON, integrating the builder into a site build, and using `prebuildFoxinSearchIndex()` with your own data.
 
-## TODO TASKS:
- - [x] Add Lunr * search filter for more results https://lunrjs.com/guides/searching.html#scoring
- - [x] Add Function search to split search content into multiple fields searchterm, tag, category
- - [ ] move init method to constuctor for cleaner code
- - [ ] add themes to foxinsearch package for auto cdn support
- - [ ] refactory code for better maintainability and usability make all constuctor options optional and all constructor methods pull from options object with is auto populated on constructor call
- - [ ] add logcad for foxinsearch console log output and debugging, also add helper function to use console.log if logcad is not available, just incase logcad is not needed etc.
+## **Acknowledgments**
 
----
+- [Lunr](https://lunrjs.com/) provides the browser search engine.
+- [TypeFlow](https://www.npmjs.com/package/@staticcanvas/typeflow) provides the optional title animation engine.
+- [Lucide](https://lucide.dev/) supplies the icons for the docs search pins.
+- [Hugo](https://gohugo.io/) builds the documentation and its JSON search index.
+- [jsDelivr](https://www.jsdelivr.com/) and [UNPKG](https://unpkg.com/) serve the browser bundles.
 
-## 📝 License
+## **Resources**
 
-MIT License - see [LICENSE](LICENSE) file for details.
+- [Getting started](docs/content/getting-started.md)
+- [Search index](docs/content/index-format.md)
+- [Pinned pages and icons](docs/content/pins.md)
+- [TypeFlow animation](docs/content/animation.md)
+- [Changelog](CHANGELOG.md)
+- [Lunr queries](docs/content/queries.md)
+- [Examples](docs/content/examples.md)
+- [API reference](docs/content/api.md)
+- [Changelog](CHANGELOG.md)
 
----
+## **Contributing**
 
-## 🤝 Contributing
+Open an [issue](https://github.com/staticcanvas/foxinsearch/issues) to discuss larger changes. For fixes and documentation updates, fork the repository, branch from `develop`, and run `npm run lint` and `npm run build` before opening a pull request against `develop`.
 
-Contributions are welcome! Please feel free to submit a Merge Request.
+[![Open a pull request](https://img.shields.io/badge/GitHub-Open_Pull_Request-c2410c?style=for-the-badge&logo=github&labelColor=151515&logoColor=ffad66)](https://github.com/staticcanvas/foxinsearch/compare/develop...)
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Merge Request
+## **Links**
 
----
+- [Source repository](https://github.com/staticcanvas/foxinsearch)
+- [Issue tracker](https://github.com/staticcanvas/foxinsearch/issues)
+- [npm package](https://www.npmjs.com/package/@staticcanvas/foxinsearch)
+- [JSR package](https://jsr.io/@staticcanvas/foxinsearch)
 
-## 🔗 Links
+## **Development and npm scripts**
 
-- [GitLab Repository](https://gitlab.com/staticcanvas/foxinsearch)
-- [Issue Tracker](https://gitlab.com/staticcanvas/foxinsearch/-/issues)
-- [npm Package](https://www.npmjs.com/package/foxin-search)
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Watch source files and rebuild the library. |
+| `npm run build` | Stage the publishable package in `dist/foxinsearch/`. |
+| `npm run lint` / `npm run lint:fix` | Check source, tools, and docs scripts or apply automatic ESLint fixes. |
+| `npm test` | Verify heading results, highlighting, and index compatibility. |
+| `npm run docs:build` / `npm run docs:serve` | Build the docs and search index or preview the docs locally. |
+| `npm run serve:example` | Build and serve the standalone example. |
+| `npm run changelog -- -RivetRoot /path/to/rivet` | Use Rivet to update the changelog, its Hugo JSON data, and draft release notes. |
+| `npm run index:build -- search.json search-index.json` | Generate a prebuilt Lunr index with Node. |
+| `bun run index:build:bun search.json search-index.json` | Run the same builder with Bun. |
+| `npm run release:prepare` | Validate the staged package and prepare release assets. |
 
----
+Supply a Rivet checkout with `-RivetRoot` or the `RIVET_ROOT` environment variable. Use `-DryRun` to preview the update.
 
-**Made with ❤️ for static site generators**
+## **License**
+
+Distributed under the [MIT License](LICENSE).

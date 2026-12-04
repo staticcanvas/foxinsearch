@@ -1,0 +1,28 @@
+{{- with hugo.Data.changelog -}}
+  {{- range where .versions "included" "gt" 0 -}}
+    {{- $label := .version -}}
+    {{- $id := printf "v%s" .version -}}
+    {{- if eq .version "unreleased" -}}
+      {{- $label = "Unreleased" -}}
+      {{- $id = "unreleased" -}}
+    {{- end -}}
+    {{- with .date -}}{{- $label = printf "%s · %s" $label . -}}{{- end -}}
+    {{- printf "\n\n## %s {#%s}\n" $label $id -}}
+    {{- $entries := .entries -}}
+    {{- $categories := slice -}}
+    {{- range $entries -}}
+      {{- $categories = $categories | append .category -}}
+    {{- end -}}
+    {{- range $categories | uniq -}}
+      {{- printf "\n### %s {#%s-%s}\n\n" . $id (. | anchorize) -}}
+      {{- range where $entries "category" . -}}
+        {{- printf "- %s" .text -}}
+        {{- with .commit -}}
+          {{- if .url -}}{{- printf " ([%s](%s))" (.short | default "Commit") .url -}}{{- end -}}
+        {{- end -}}
+        {{- printf "\n" -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- printf "\n[View the changelog source on GitHub](%s/blob/main/CHANGELOG.md).\n" site.Params.repository -}}

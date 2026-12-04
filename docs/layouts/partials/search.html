@@ -1,0 +1,32 @@
+{{- $pins := slice -}}
+{{- range slice (dict "page" "/getting-started" "icon" "book-open") (dict "page" "/examples" "icon" "terminal") (dict "page" "/changelog" "icon" "history") -}}
+  {{- $icon := .icon -}}
+  {{- with site.GetPage .page -}}
+    {{- $pins = $pins | append (dict "title" .Title "url" .RelPermalink "excerpt" .Description "icon" $icon) -}}
+  {{- end -}}
+{{- end -}}
+<dialog class="foxin-palette" aria-labelledby="foxin-label" data-pins="{{ $pins | jsonify }}" data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}">
+  <div class="palette-inner">
+    <div class="palette-heading">
+      <label id="foxin-label" for="foxin-input">Search documentation</label>
+      <form method="dialog"><button type="submit" aria-label="Close search">Close</button></form>
+    </div>
+    <input id="foxin-input" type="search" placeholder="Search docs…" autocomplete="off" spellcheck="false" autofocus>
+    <div class="palette-filters" hidden>
+      <div class="palette-filter">
+        <label for="foxin-tag">Tag</label>
+        <select id="foxin-tag"><option value="">All tags</option></select>
+      </div>
+      <div class="palette-filter">
+        <label for="foxin-category">Category</label>
+        <select id="foxin-category"><option value="">All categories</option></select>
+      </div>
+    </div>
+    <div id="foxin-results"></div>
+    <div class="palette-footer">
+      <p class="palette-status" role="status"></p>
+      <p class="palette-keys" hidden><kbd>↑</kbd> <kbd>↓</kbd> Browse <kbd>Enter</kbd> Open</p>
+    </div>
+    <button class="palette-retry" type="button" hidden>Retry search</button>
+  </div>
+</dialog>

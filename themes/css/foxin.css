@@ -231,6 +231,12 @@ mark {
     transition: all 0.3s ease;
 }
 
+.foxin-result-icon {
+  display: inline-grid;
+  margin-inline-end: .45em;
+  vertical-align: -.15em;
+}
+
 .foxin-result-title a:hover {
     color: var(--foxin-result-title-hover-color);
     text-shadow: var(--foxin-result-title-hover-text-shadow);

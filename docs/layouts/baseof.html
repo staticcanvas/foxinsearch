@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ .Description | default site.Params.description }}">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }} docs</title>
+  <link rel="icon" href="{{ "assets/foxinsearch.png" | relURL }}">
+  <script src="{{ "assets/theme.js" | relURL }}"></script>
+  <link rel="stylesheet" href="{{ "assets/docs.css" | relURL }}">
+  <script defer src="{{ "assets/lunr.min.js" | relURL }}"></script>
+  <script type="module" src="{{ "assets/search.js" | relURL }}"></script>
+  <script type="module" src="{{ "assets/docs.js" | relURL }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ site.Home.RelPermalink }}">
+        <img src="{{ "assets/foxinsearch.png" | relURL }}" width="32" height="32" alt="">
+        Foxinsearch
+      </a>
+      <button class="search-trigger" type="button" data-search-trigger aria-label="Search docs" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" hidden>
+        <span>Search<span class="search-trigger-suffix"> docs</span></span><kbd data-search-shortcut aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false" title="Toggle light and dark theme" hidden></button>
+        <a class="github-link" href="{{ site.Params.repository }}" aria-label="Foxinsearch on GitHub">
+          {{ partial "github-icon.html" . }}
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="shell {{ if .IsHome }}home-layout{{ else }}doc-layout{{ end }}">
+    {{ if not .IsHome }}
+    <nav class="sidebar" aria-label="Documentation">
+      <a href="{{ site.Home.RelPermalink }}">Overview</a>
+      {{ range site.RegularPages.ByWeight }}
+        <a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ .Title }}</a>
+      {{ end }}
+    </nav>
+    {{ if .Fragments.Headings }}
+    <aside class="toc">
+      <details class="toc-details">
+        <summary>On this page</summary>
+        {{ .TableOfContents }}
+      </details>
+    </aside>
+    {{ end }}
+    {{ end }}
+    <main id="main" tabindex="-1">
+      {{ block "main" . }}{{ end }}
+    </main>
+  </div>
+  <footer class="shell site-footer">
+    <div class="footer-project">
+      <a class="footer-name" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+      <a href="{{ "license.txt" | relURL }}">{{ hugo.Data.package.license }} License</a>
+    </div>
+    <nav aria-label="Project links">
+      <a class="github-link" href="{{ site.Params.repository }}" aria-label="Foxinsearch on GitHub">
+        {{ partial "github-icon.html" . }}
+      </a>
+      {{ with site.GetPage "/changelog" }}<a href="{{ .RelPermalink }}">Changelog</a>{{ end }}
+      <a href="{{ site.Params.npm }}">npm</a>
+      <a href="{{ site.Params.jsr }}">JSR</a>
+      <a href="{{ site.Params.repository }}/issues">Report an issue</a>
+    </nav>
+  </footer>
+  {{ partial "search.html" . }}
+</body>
+</html>

@@ -1,0 +1,19 @@
+[
+  {
+    "title": "Foxinsearch example",
+    "url": "./",
+    "content": "Try a search in this browser demo.",
+    "sections": [
+      {
+        "id": "install",
+        "title": "Install Foxinsearch",
+        "content": "Load Lunr, then initialize Foxinsearch with a search input and a results container."
+      },
+      {
+        "id": "index-format",
+        "title": "Create a search index",
+        "content": "Serve a JSON array with the title, content, and URL of each searchable page."
+      }
+    ]
+  }
+]

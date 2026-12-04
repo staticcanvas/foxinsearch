@@ -1,0 +1,206 @@
+{
+  "project": {
+    "name": "foxinsearch",
+    "displayName": "Foxinsearch",
+    "namespace": "staticcanvas",
+    "path": "staticcanvas/foxinsearch",
+    "artifactPath": "staticcanvas/foxinsearch",
+    "defaultBranch": "main",
+    "npmPackage": "@staticcanvas/foxinsearch",
+    "jsrPackage": "@staticcanvas/foxinsearch",
+    "bannerUrl": "https://bucket.s3.silvercottage.dev/logos/foxinsearch/dist/svg/foxinsearch-logo-original.svg",
+    "documentationUrl": "https://staticcanvas.github.io/foxinsearch/"
+  },
+  "readmeHeader": {
+    "alignment": "center",
+    "badgeStyle": "flat-square",
+    "badgeColor": "#C2410C",
+    "labelColor": "#151515",
+    "logoColor": "#FFAD66",
+    "codecovToken": ""
+  },
+  "readme": {
+    "requiredHeadings": [
+      {
+        "level": 2,
+        "name": "Overview"
+      },
+      {
+        "level": 2,
+        "name": "Features"
+      },
+      {
+        "level": 2,
+        "name": "Installation"
+      },
+      {
+        "level": 2,
+        "name": "Quick start"
+      },
+      {
+        "level": 2,
+        "name": "Build from source"
+      },
+      {
+        "level": 2,
+        "name": "Resources"
+      },
+      {
+        "level": 2,
+        "name": "Development and npm scripts"
+      },
+      {
+        "level": 2,
+        "name": "License"
+      }
+    ]
+  },
+  "commit": {
+    "defaultType": "feat",
+    "defaultScope": "core",
+    "defaultDescription": "update static-site search",
+    "types": [
+      {
+        "name": "feat",
+        "description": "add or change user-facing behavior"
+      },
+      {
+        "name": "fix",
+        "description": "correct defective behavior"
+      },
+      {
+        "name": "docs",
+        "description": "change documentation only"
+      },
+      {
+        "name": "refactor",
+        "description": "restructure without behavior changes"
+      },
+      {
+        "name": "perf",
+        "description": "improve runtime performance"
+      },
+      {
+        "name": "test",
+        "description": "add or correct tests"
+      },
+      {
+        "name": "build",
+        "description": "change build or dependencies"
+      },
+      {
+        "name": "ci",
+        "description": "change continuous integration"
+      },
+      {
+        "name": "chore",
+        "description": "perform repository maintenance"
+      },
+      {
+        "name": "revert",
+        "description": "revert an earlier commit"
+      }
+    ],
+    "scopes": [
+      {
+        "name": "rivet",
+        "description": "repository and release-note automation",
+        "paths": [
+          ".rivet/**",
+          "tools/rebuild-changelog.ps1"
+        ]
+      },
+      {
+        "name": "core",
+        "description": "search and result rendering",
+        "paths": [
+          "src/**",
+          "tests/**"
+        ]
+      },
+      {
+        "name": "index",
+        "description": "index generation and prebuilding",
+        "paths": [
+          "tools/build-search-index.mjs",
+          "docs/layouts/home.json"
+        ]
+      },
+      {
+        "name": "animation",
+        "description": "TypeFlow adapter and examples",
+        "paths": [
+          "docs/content/animation.md"
+        ]
+      },
+      {
+        "name": "theme",
+        "description": "standalone themes and examples",
+        "paths": [
+          "themes/**",
+          "example/**"
+        ]
+      },
+      {
+        "name": "docs",
+        "description": "documentation and docs interface",
+        "paths": [
+          "docs/**",
+          "README*.md"
+        ]
+      },
+      {
+        "name": "release",
+        "description": "packaging, versions, and release artifacts",
+        "paths": [
+          "CHANGELOG.md",
+          "docs/data/changelog.json",
+          "package*.json",
+          "jsr.jsonc",
+          "vite.config.js",
+          "tools/*release.mjs"
+        ]
+      },
+      {
+        "name": "ci",
+        "description": "continuous integration",
+        "paths": [
+          ".github/workflows/**"
+        ]
+      },
+      {
+        "name": "none",
+        "description": "omit the commit scope",
+        "paths": [
+          "**"
+        ]
+      }
+    ],
+    "preview": {
+      "maxDiffLines": 240
+    }
+  },
+  "authors": {
+    "mappings": []
+  },
+  "tagging": {
+    "prefix": "v",
+    "releaseSuffix": "-release",
+    "remote": "origin"
+  },
+  "gitlab": {
+    "baseUri": "https://gitlab.com",
+    "projectId": "",
+    "tokenEnvironmentVariable": "GITLAB_API_KEY"
+  },
+  "metadataSource": "repo_meta.json",
+  "labelScope": "project",
+  "defaultTextColor": "#FFFFFF",
+  "requestTimeoutSeconds": 30,
+  "github": {
+    "baseUri": "https://github.com",
+    "apiUrl": "https://api.github.com",
+    "tokenEnvironmentVariable": "GITHUB_API_KEY"
+  },
+  "changelogBaseline": "4fe4ff9306664acf5a2bd46d559a7013a9995d77"
+}
