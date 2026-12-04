@@ -1,4 +1,4 @@
 ---
 title: Foxinsearch
-description: Add search to a static site with Lunr, a JSON index, and an input you control.
+description: Add browser search to your static site with Lunr and a JSON index. Visitors can find matching pages, see highlighted terms, and jump directly to headings.
 ---

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { renderReleaseNotes } from './release-notes.mjs';
 
 const root = process.cwd();
 const stage = resolve('dist/foxinsearch');
@@ -11,6 +12,7 @@ const output = resolve('release-assets');
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const run = (command, args, cwd = root) => execFileSync(command, args, { cwd, encoding: 'utf8' }).trim();
 const { name, version } = json('package.json');
+const { changelogBaseline } = json('.rivet/repo_config.json');
 const lock = json('package-lock.json');
 const staged = json(resolve(stage, 'package.json'));
 const jsr = json(resolve(stage, 'jsr.jsonc'));
@@ -23,8 +25,14 @@ for (const manifest of [staged, jsr]) {
   assert.equal(manifest.version, version, 'Staged package version');
 }
 assert(!staged.private, 'The staged package must be publishable');
-assert.equal(jsr.exports['.'], staged.exports.import, 'JSR must expose the staged ESM bundle');
-assert.equal(readFileSync(resolve(stage, 'README.md'), 'utf8'), readFileSync('README-npm.md', 'utf8'));
+assert.equal(jsr.exports['.'], staged.exports['.'].import, 'JSR must expose the staged ESM bundle');
+const registryReadme = readFileSync('README-npm.md');
+assert.deepEqual(readFileSync(resolve(stage, 'README.md')), registryReadme, 'Staged README');
+for (const file of ['README.md', 'README-npm.md']) {
+  assert.doesNotMatch(readFileSync(file, 'utf8'),
+    /gitlab\.com\/staticcanvas\/foxinsearch|staticcanvas\.gitlab\.io\/foxinsearch|img\.shields\.io\/gitlab\//i,
+    `Old repository link in ${file}`);
+}
 
 const [baseVersion, metadata] = version.split('+');
 const releaseTag = `v${baseVersion}-release${metadata ? '+' + metadata : ''}`;
@@ -46,11 +54,14 @@ for (const file of browserFiles) {
     assert(JSON.parse(source).sources.length, `Missing sources in ${file}`);
   } else {
     assert(source.includes(`@Version v${version}`), `Version banner mismatch in ${file}`);
+    if (file.endsWith('.min.js')) {
+      assert(Buffer.byteLength(source) <= 48 * 1024, `Minified bundle exceeds 48 KiB: ${file}`);
+    }
   }
 }
 
-const esm = await import(pathToFileURL(resolve(stage, staged.exports.import)));
-for (const symbol of ['FoxinSearch', 'createFoxinAnimationTypeflow', 'prebuildFoxinSearchIndex']) {
+const esm = await import(pathToFileURL(resolve(stage, staged.exports['.'].import)));
+for (const symbol of ['FoxinSearch', 'createFoxinAnimationTypeflow', 'createFoxinLoggerLogcad', 'prebuildFoxinSearchIndex']) {
   assert.equal(typeof esm[symbol], 'function', `Missing ESM export ${symbol}`);
 }
 
@@ -60,10 +71,12 @@ const [pack] = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--p
 const packedFiles = new Set(pack.files.map(file => file.path));
 for (const file of [
   ...browserFiles.map(file => `dist/${file}`), staged.types.replace(/^\.\//, ''),
-  staged.bin['foxinsearch-index'].replace(/^\.\//, ''), 'LICENSE', 'README.md',
+  staged.bin['foxinsearch-index'].replace(/^\.\//, ''), 'LICENSE', 'README.md', 'themes/css/foxin.css', 'themes/css/nano.ui.css',
 ]) {
   assert(packedFiles.has(file), `Missing from npm tarball: ${file}`);
 }
+const packedReadme = execFileSync('tar', ['-xOf', resolve(output, pack.filename), 'package/README.md']);
+assert.deepEqual(packedReadme, registryReadme, 'npm tarball README');
 assert(![...packedFiles].some(file => file.endsWith('.html') || file === 'dist/search.json'),
   'Hugo output leaked into the npm tarball');
 
@@ -77,7 +90,25 @@ run('tar', [
   '-czf', resolve(output, archive), '--', ...browserFiles,
 ], resolve(stage, 'dist'));
 
-const files = [...browserFiles, archive, pack.filename];
+const zip = `${project}-${version}-browser.zip`;
+const temporary = mkdtempSync(resolve(output, '.zip-'));
+try {
+  const modified = new Date(Number(timestamp) * 1000);
+  for (const file of browserFiles) {
+    const copy = resolve(temporary, file);
+    copyFileSync(resolve(output, file), copy);
+    chmodSync(copy, 0o644);
+    utimesSync(copy, modified, modified);
+  }
+  execFileSync('zip', ['-q', '-X', resolve(output, zip), ...browserFiles], {
+    cwd: temporary,
+    env: { ...process.env, TZ: 'UTC' },
+  });
+} finally {
+  rmSync(temporary, { recursive: true, force: true });
+}
+
+const files = [...browserFiles, archive, zip, pack.filename];
 const checksum = file => createHash('sha256').update(readFileSync(resolve(output, file))).digest('hex');
 const metadataFiles = files.map(file_name => ({
   file_name,
@@ -93,41 +124,44 @@ writeFileSync(resolve(output, 'generic-package-checksums.json'), JSON.stringify(
 const previousTag = run('git', ['tag', '--merged', 'HEAD', '--sort=-version:refname'])
   .split('\n').find(candidate => candidate !== tag && /^v?\d+\.\d+\.\d+(?:[-+].*)?$/.test(candidate) &&
     run('git', ['rev-list', '--count', `${candidate}..HEAD`]) !== '0');
-const range = previousTag ? `${previousTag}..HEAD` : 'HEAD';
-const commits = run('git', ['log', '--no-merges', '--format=%H%x09%s', range]).split('\n').filter(Boolean);
-const groups = [
-  ['Breaking changes', subject => /^[\w-]+(?:\([^)]+\))?!:/.test(subject)],
-  ['Features', subject => /^feat(?:\([^)]+\))?:/.test(subject)],
-  ['Fixes', subject => /^fix(?:\([^)]+\))?:/.test(subject)],
-  ['Other changes', () => true],
-].map(([heading, matches]) => ({ heading, matches, entries: [] }));
-for (const commit of commits) {
-  const [sha, subject] = commit.split('\t', 2);
-  groups.find(group => group.matches(subject)).entries.push(
-    `- ${subject} ([\`${sha.slice(0, 7)}\`](${repoUrl}/commit/${sha}))`,
-  );
+const range = `${previousTag ?? changelogBaseline}..HEAD`;
+const rawCommits = run('git', ['log', '--no-merges', '-z', '--format=%H%x00%B', range]).split('\0');
+const commits = [];
+for (let i = 0; i + 1 < rawCommits.length; i += 2) {
+  commits.push({ hash: rawCommits[i], message: rawCommits[i + 1] });
 }
-const notes = groups.filter(group => group.entries.length)
-  .map(group => `### ${group.heading}\n\n${group.entries.join('\n')}`).join('\n\n');
-writeFileSync(resolve(output, 'release-notes.md'), (notes || 'No commits to list for this release.') + '\n');
+const rawChangelog = readFileSync('CHANGELOG.md', 'utf8').replace(/\r\n/g, '\n');
+const versionHeading = `## [${version}]`;
+const start = rawChangelog.split(/^## /m).find(section => `## ${section.split('\n')[0]}`.startsWith(versionHeading));
+const fallback = start?.slice(start.indexOf('\n') + 1).replace(/^<!--.*?-->$/gm, '').trim() ||
+  (existsSync('release-notes.md') ? readFileSync('release-notes.md', 'utf8') : '');
+const notes = renderReleaseNotes(commits, fallback, repoUrl);
+writeFileSync(resolve(output, 'release-notes.md'), `${notes}\n`);
 
 const checksummed = [...files, 'generic-package-links.json', 'generic-package-checksums.json', 'release-notes.md'];
 writeFileSync(resolve(output, 'SHA256SUMS'), checksummed.map(file => `${checksum(file)}  ${file}\n`).join(''));
 
 const cdn = `https://cdn.jsdelivr.net/npm/${name}@${version}/dist`;
 const unpkg = `https://unpkg.com/${name}@${version}/dist`;
-const releaseBody = [
-  `# Foxinsearch ${version}`,
-  notes || 'No commits to list for this release.',
-  '## Packages',
-  `[npm](https://www.npmjs.com/package/${name}/v/${version}) · [JSR](https://jsr.io/${name}@${version}) · [Documentation](https://staticcanvas.github.io/foxinsearch/)`,
-  '| Bundle | jsDelivr | unpkg |\n| --- | --- | --- |\n' + bundles.map(file =>
+const bodyValues = {
+  package: name,
+  project,
+  version,
+  notes,
+  readme: readFileSync(resolve(stage, 'README.md'), 'utf8').trim(),
+  registryLinks: `[npm](https://www.npmjs.com/package/${name}/v/${version}) · [JSR](https://jsr.io/${name}@${version}) · [Documentation](https://staticcanvas.github.io/foxinsearch/)`,
+  cdnLinks: '| Bundle | jsDelivr | unpkg |\n| --- | --- | --- |\n' + bundles.map(file =>
     `| \`${file}\` | [Download](${cdn}/${file}) | [Download](${unpkg}/${file}) |`).join('\n'),
-  '## Usage',
-  'Load Lunr before initializing Foxinsearch in the browser.',
-  `\`\`\`html\n<script src="https://cdn.jsdelivr.net/npm/lunr@2.3.9/lunr.min.js"></script>\n<script src="${cdn}/${project}.min.js"></script>\n\`\`\``,
-  `\`\`\`js\nimport { FoxinSearch } from '${cdn}/${project}.esm.js';\n\`\`\``,
-  `The browser archive, maps, npm tarball, release metadata, and [SHA256SUMS](${downloadUrl}/SHA256SUMS) are attached to this release.`,
-].join('\n\n') + '\n';
+  cdn,
+  downloads: downloadUrl,
+  archive,
+  zip,
+  tarball: pack.filename,
+};
+const template = readFileSync('.github/release-body-template.md', 'utf8');
+const releaseBody = template.replace(/{{(\w+)}}/g, (_, key) => {
+  assert(Object.hasOwn(bodyValues, key), `Unknown release template field: ${key}`);
+  return bodyValues[key];
+});
 writeFileSync(resolve(output, 'release-body.md'), releaseBody);
 console.log(`Prepared ${name}@${version} (${tag})`);

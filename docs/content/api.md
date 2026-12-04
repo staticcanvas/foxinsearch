@@ -2,7 +2,8 @@
 title: API reference
 description: Look up options, Lunr field queries, and the optional TypeFlow adapter.
 weight: 30
-keywords: [constructor, options, selector, search, highlight, filters, debounce, TypeFlow]
+categories: [Reference]
+tags: [constructor, options, selector, search, highlight, filters, debounce, TypeFlow, Logcad, logging]
 ---
 
 ## Constructor options
@@ -13,53 +14,84 @@ Pass an options object to `new FoxinSearch(options)`. The input, output, and loa
 | --- | --- |
 | `searchElement` | Search input. Defaults to `'#foxin-input'`. |
 | `outputElement` | Results container. Defaults to `'#foxin-results'`. |
-| `loaderElement` | Optional loading indicator in the development build. Defaults to `'#foxin-loader'`. |
-| `searchDataUrl` | Index URL. Defaults to `'/search.json'`. The development build also loads prebuilt payloads. |
+| `loaderElement` | Optional loading indicator. Defaults to `'#foxin-loader'`. |
+| `lunr` | Lunr engine instance. Defaults to `globalThis.lunr`. |
+| `searchDataUrl` | Index URL. Defaults to `'/search.json'`. Also loads prebuilt payloads. |
 | `minSearchLength` | Minimum query length for full-text search. Defaults to `2`. |
-| `maxResults` | Maximum number of rendered results. Defaults to `10`. |
+| `maxResults` | Maximum number of results or pins. Defaults to `10`. |
+| `pins` | Ordered pages shown for an empty query with no filters. Defaults to `[]`. |
+| `renderIcon` | Optional function that receives an icon name and returns a DOM element or `null`. |
 | `highlightTag` | HTML element used to highlight a matched term. Defaults to `'mark'`. |
-| `searchTerm` | Initial query in the development build. Defaults to `''`. |
-| `tag`, `category` | Filters for the initial query in the development build. Both default to `''`. |
-| `searchDebounce` | Milliseconds to wait after typing in the development build. Defaults to `0`. Enter and direct `search()` calls run immediately. |
-| `poweredbyBadge` | Shows attribution by default. Set to `false` to hide it in the development build. |
+| `searchTerm` | Initial query. Defaults to `''`. |
+| `tag`, `category` | Filters for the initial query. Both default to `''`. |
+| `searchDebounce` | Milliseconds to wait after typing. Defaults to `0`. Enter and direct `search()` calls run immediately. |
+| `logger` | Optional diagnostic callback. Pass the result of `createFoxinLoggerLogcad()` for styled output. |
+| `animation` | Optional result title adapter. |
+| `animationLimit` | Maximum number of matching titles animated per search. Defaults to `5`. |
+| `poweredbyBadge` | Shows attribution by default. Set to `false` to hide it. |
 
 ## Initialize and search
 
 Call `await search.init()` after the elements exist and Lunr is available. Initialization fetches `searchDataUrl` and prepares the index. The results container displays a message if the fetch or index preparation fails.
 
-Call `search.search(term, tag, category)` to update the results after initialization. The optional tag and category arguments use case-insensitive substring matching. The method writes to the configured results container.
+Call `search.search(term, tag, category, options)` to update the results after initialization. The tag and category arguments use case-insensitive substring matching by default. Pass `{ exactFilters: true }` to match complete metadata values from a select menu. When both filters are provided, a record must match both. The method writes to the configured results container.
 
 ```js
 search.search('title:install');
 search.search('install', 'setup', 'guides');
 search.search('', 'setup');
+search.search('', 'setup', 'Guides', { exactFilters: true });
 ```
 
-Lunr indexes `title`, `content`, `excerpt`, `tags`, `category`, `collection`, and `search_enabled`. Use a field query such as `title:install` to target a field. Exclude pages when generating the JSON payload if they should be omitted from search. [Lunr query syntax](https://lunrjs.com/guides/searching.html)
+An empty query can show [pinned pages with icons]({{< relref "pins" >}}). An active metadata filter shows matching records.
+
+Foxinsearch indexes `title`, `heading`, `content`, `excerpt`, `tags`, `category`, `collection`, and `search_enabled`. Use a field query such as `title:install` to target a field. Exclude pages when generating the JSON payload if they should be omitted from search. [Lunr query syntax](https://lunrjs.com/guides/searching.html)
+
+## Headings and highlighted text
+
+Add [section records]({{< relref "index-format#index-headings" >}}) for links to specific headings. Search the `heading` field to target them. The result shows the heading and its parent page.
+
+Highlights come from the terms Lunr matched. This includes stems, wildcard matches, and fuzzy matches. When a raw document matches in its body beyond the excerpt, Foxinsearch can show a snippet around the match. Prebuilt indexes keep only compact display text.
+
+`search()` returns the rendered result records and accepts a [Lunr Query callback]({{< relref "queries#build-a-query-in-javascript" >}}). Pass a result to `getResultPreview(result)` to get plain `title` and `excerpt` strings and their `titleRanges` and `excerptRanges`. Each pair contains the start offset and the exclusive end offset in the corresponding string.
 
 ## Optional animation
 
-In the development build, result titles appear immediately by default. Install [TypeFlow](https://www.npmjs.com/package/@staticcanvas/typeflow) separately and pass an adapter to enable animation.
+Install [TypeFlow](https://www.npmjs.com/package/@staticcanvas/typeflow) and pass `createFoxinAnimationTypeflow(TypeFlow, options)` as the `animation` option. The [animation guide]({{< relref "animation" >}}) covers installation, styles, timing and custom adapters.
+
+## Styled diagnostics with Logcad
+
+Foxinsearch accepts an optional `logger(action, message, detail)` callback. Use the Logcad adapter for styled output in DevTools. Install Logcad in the same project as Foxinsearch.
+
+```sh
+npm install @staticcanvas/logcad@^0.7.0
+```
 
 ```js
 import lunr from 'lunr';
-import TypeFlow from '@staticcanvas/typeflow';
-import { FoxinSearch, createFoxinAnimationTypeflow } from '@staticcanvas/foxinsearch';
-
-globalThis.lunr = lunr;
+import Logcad from '@staticcanvas/logcad';
+import { FoxinSearch, createFoxinLoggerLogcad } from '@staticcanvas/foxinsearch';
 
 const search = new FoxinSearch({
-  searchDataUrl: './search.json',
-  animation: createFoxinAnimationTypeflow(TypeFlow),
-  animationLimit: 3,
+  lunr,
+  searchDataUrl: '/search-index.json',
+  logger: createFoxinLoggerLogcad(Logcad, { label: 'Docs search' }),
 });
 await search.init();
 ```
 
-For script tags, pass `window.TypeFlow` to `window.foxinsearch.createFoxinAnimationTypeflow()` from the development UMD bundle. Foxinsearch honours reduced motion and animates up to five titles by default. Change that count with `animationLimit`.
+For browser scripts, pass the Logcad browser global to `window.foxinsearch.createFoxinLoggerLogcad()` from the UMD bundle. Omit `logger` to disable verbose diagnostics.
 
-A custom adapter implements `animateTitle(titleElement)`. It can return a cleanup function to cancel its work and restore the title when Foxinsearch replaces or hides the results.
+The logger reports index format, record counts, timings, whether filters were active, pinned results, and errors. Search events report counts and filter flags without including query or result text.
 
-## Published renderer
+| Adapter option | Default | Effect |
+| --- | --- | --- |
+| `label` | `'Foxinsearch'` | Names the logger in DevTools. |
+| `trace` | `false` | Adds call stacks to the diagnostic output when enabled. |
+| `persistHistory` | `false` | Enables Logcad's browser history and diagnostic events when set to `true`. |
 
-The 0.3.1 renderer expects a trusted, site-generated index. Review the renderer before passing it query text supplied through a URL. The development renderer displays indexed text as text and checks result link protocols.
+[Logcad package](https://www.npmjs.com/package/@staticcanvas/logcad)
+
+## Rendering and links
+
+The default renderer escapes indexed text and checks the protocol of result links. If you supply custom rendering, use text nodes for index content and validate result destinations.

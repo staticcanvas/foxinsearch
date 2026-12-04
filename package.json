@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/foxinsearch",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.",
   "license": "MIT",
@@ -17,10 +17,13 @@
     "type": "git",
     "url": "git+https://github.com/staticcanvas/foxinsearch.git"
   },
-  "homepage": "https://github.com/staticcanvas/foxinsearch#readme",
+  "homepage": "https://staticcanvas.github.io/foxinsearch/",
   "exports": {
-    "types": "./src/foxinsearch.d.ts",
-    "import": "./dist/foxinsearch.esm.js"
+    ".": {
+      "types": "./src/foxinsearch.d.ts",
+      "import": "./dist/foxinsearch.esm.js"
+    },
+    "./themes/*.css": "./themes/css/*.css"
   },
   "extras": {
     "compliedBy": {
@@ -52,15 +55,19 @@
     "build": "vite build",
     "lint": "eslint src/**/*.js tools/*.mjs docs/static/assets/*.js",
     "lint:fix": "npm run lint -- --fix",
+    "test": "node --test",
     "docs:build": "hugo --source docs --gc --minify --cleanDestinationDir",
-    "docs:serve": "hugo server --source docs",
+    "docs:serve": "hugo server --source docs --renderToMemory",
+    "changelog": "pwsh -NoProfile -File tools/rebuild-changelog.ps1",
     "index:build": "node tools/build-search-index.mjs",
+    "index:build:bun": "bun tools/build-search-index.mjs",
     "serve:example": "npm run build && shx cp dist/foxinsearch/dist/foxinsearch.min.js dist/foxinsearch/dist/foxinsearch.min.js.map node_modules/lunr/lunr.min.js example/ && shx cp themes/css/foxin.css example/foxin-built.css && http-server example -a 127.0.0.1",
     "release:prepare": "node tools/prepare-release.mjs"
   },
   "files": [
     "dist",
     "src",
+    "themes/css",
     "tools/build-search-index.mjs",
     "README.md",
     "LICENSE",
@@ -71,18 +78,19 @@
   },
   "devDependencies": {
     "@rollup/plugin-terser": "^0.4.4",
+    "@staticcanvas/typeflow": "0.35.0",
     "eslint": "^9.17.0",
     "eslint-config-prettier": "^8.8.0",
     "http-server": "^14.1.1",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
+    "lunr": "^2.3.9",
     "prettier": "^2.8.8",
     "rollup-plugin-copy": "^3.5.0",
+    "shx": "^0.3.4",
     "vite": "^7.2.4",
     "vite-plugin-banner": "^0.7.0",
-    "vite-plugin-dts": "^4.5.4",
-    "shx": "^0.3.4",
-    "lunr": "^2.3.9"
+    "vite-plugin-dts": "^4.5.4"
   },
   "engines": {
     "node": ">=18.0.0"

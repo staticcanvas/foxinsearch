@@ -1,12 +1,62 @@
-import { FoxinSearch } from './foxinsearch.js';
+import { FoxinSearch, createFoxinAnimationTypeflow } from './foxinsearch.js';
+import TypeFlow from './typeflow.js';
 
 const palette = document.querySelector('.foxin-palette');
 const input = palette.querySelector('#foxin-input');
 const results = palette.querySelector('#foxin-results');
+const filters = palette.querySelector('.palette-filters');
+const tag = palette.querySelector('#foxin-tag');
+const category = palette.querySelector('#foxin-category');
 const status = palette.querySelector('.palette-status');
 const keys = palette.querySelector('.palette-keys');
 const retry = palette.querySelector('.palette-retry');
 const triggers = document.querySelectorAll('[data-search-trigger]');
+
+function appendHighlights(element, text, ranges) {
+  let cursor = 0;
+  for (const [start, end] of ranges) {
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(start, end);
+    element.append(text.slice(cursor, start), mark);
+    cursor = end;
+  }
+  element.append(text.slice(cursor));
+}
+
+const icons = {
+  'book-open': new URL('./icons/book-open.svg', import.meta.url),
+  terminal: new URL('./icons/terminal.svg', import.meta.url),
+  history: new URL('./icons/history.svg', import.meta.url),
+};
+
+function renderIcon(name) {
+  if (!Object.hasOwn(icons, name)) return null;
+
+  const icon = document.createElement('img');
+  icon.src = icons[name];
+  icon.alt = '';
+  icon.width = 18;
+  icon.height = 18;
+  return icon;
+}
+
+function populateFilter(select, field) {
+  const values = new Map();
+  for (const record of search.searchData) {
+    const metadata = field(record);
+    for (const value of Array.isArray(metadata) ? metadata : [metadata]) {
+      if (typeof value === 'string' && value) values.set(value.toLowerCase(), value);
+    }
+  }
+
+  for (const value of [...values.values()].sort((a, b) => a.localeCompare(b))) {
+    select.add(new Option(value, value));
+  }
+}
+
+function searchInput() {
+  search.search(input.value.trim(), tag.value, category.value, { exactFilters: true });
+}
 
 class DocsSearch extends FoxinSearch {
   // The dialog owns input events and renders the library's ranked results.
@@ -36,20 +86,41 @@ class DocsSearch extends FoxinSearch {
     }
 
     const list = document.createElement('ul');
-    for (const { url, title, excerpt } of matches) {
+    for (const match of matches) {
+      const { title, titleRanges, excerpt, excerptRanges } = this.getResultPreview(match);
       const row = document.createElement('li');
       const link = document.createElement('a');
-      const description = document.createElement('span');
-      link.href = url;
-      link.textContent = title;
-      description.textContent = excerpt;
-      link.append(description);
+      link.href = match.url;
+      const icon = this.createResultIcon(match.icon);
+      if (icon) link.append(icon);
+      const titleText = document.createElement('span');
+      titleText.className = 'foxin-result-title-text';
+      appendHighlights(titleText, title, titleRanges);
+      link.append(titleText);
+      if (match.heading) {
+        link.setAttribute('aria-label', `${title} · ${match.title}`);
+        const page = document.createElement('span');
+        page.className = 'palette-page';
+        page.textContent = match.title;
+        link.append(page);
+      }
+      if (excerpt) {
+        const description = document.createElement('span');
+        description.className = 'palette-excerpt';
+        appendHighlights(description, excerpt, excerptRanges);
+        link.append(description);
+      }
       row.append(link);
       list.append(row);
     }
     results.append(list);
     keys.hidden = false;
-    status.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+    if (matches[0].pinned) {
+      status.textContent = 'Pinned pages';
+    } else {
+      status.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+      this._animateTitles();
+    }
   }
 }
 
@@ -57,6 +128,15 @@ const search = new DocsSearch({
   searchElement: input,
   outputElement: results,
   searchDataUrl: palette.dataset.index,
+  pins: JSON.parse(palette.dataset.pins),
+  renderIcon,
+  animation: createFoxinAnimationTypeflow(TypeFlow, {
+    typeStyle: 'word-fade',
+    wordFadeDuration: 160,
+    wordStagger: 28,
+    ariaLive: 'off',
+  }),
+  animationLimit: 3,
 });
 
 let opener;
@@ -68,16 +148,27 @@ async function loadIndex() {
   retry.hidden = true;
   try {
     await search.init();
+    if (search.isInitialized) {
+      populateFilter(tag, record => record.tags);
+      populateFilter(category, record => record.categories ?? record.category);
+      filters.hidden = false;
+    }
   } catch {
     status.textContent = 'Could not initialize search.';
   }
   retry.hidden = search.isInitialized;
 }
 
-function openSearch(trigger) {
+function openSearch(trigger, query) {
   if (palette.open) return;
   opener = trigger;
   palette.showModal();
+  if (query !== undefined) {
+    input.value = query;
+    tag.value = '';
+    category.value = '';
+    if (search.isInitialized) searchInput();
+  }
   input.focus();
   void loadIndex();
 }
@@ -88,7 +179,7 @@ for (const shortcut of document.querySelectorAll('[data-search-shortcut]')) {
 }
 for (const trigger of triggers) {
   trigger.hidden = false;
-  trigger.addEventListener('click', () => openSearch(trigger));
+  trigger.addEventListener('click', () => openSearch(trigger, trigger.dataset.searchQuery));
 }
 
 retry.addEventListener('click', () => {
@@ -98,9 +189,12 @@ retry.addEventListener('click', () => {
 
 input.addEventListener('input', event => {
   if (search.isInitialized && !event.isComposing) {
-    search.search(input.value.trim());
+    searchInput();
   }
 });
+
+tag.addEventListener('change', searchInput);
+category.addEventListener('change', searchInput);
 
 palette.addEventListener('keydown', event => {
   if (event.isComposing) return;
@@ -135,6 +229,18 @@ palette.addEventListener('click', event => {
   if (event.target === palette) palette.close();
 });
 
+results.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+  if (link.pathname === location.pathname && link.search === location.search && link.hash) {
+    palette.close();
+  }
+});
+
 palette.addEventListener('close', () => {
-  if (!palette.open) opener?.focus();
+  if (!palette.open) {
+    search._stopTitleAnimations();
+    opener?.focus({ preventScroll: true });
+  }
 });

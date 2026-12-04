@@ -1,0 +1,187 @@
+{
+  "schema_version": 2,
+  "source": {
+    "history": "git",
+    "canonical_record": "CHANGELOG.md"
+  },
+  "projection": "Complete canonical changelog notes with Git metadata when available.",
+  "project": "staticcanvas/foxinsearch",
+  "versions": [
+    {
+      "version": "0.4.0",
+      "date": "2026-12-05",
+      "from": "4fe4ff9306664acf5a2bd46d559a7013a9995d77",
+      "to": "6dc9f79d142936346a1d6e026ef86b173e5a9c91",
+      "entries": [
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Search headings by anchor and highlight the terms Lunr matched in titles and snippets.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add examples for browser and ESM setup, advanced Lunr queries, and static-site indexes.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add an optional TypeFlow title animation adapter.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add a command to prebuild large Lunr indexes and reduce work when collecting ranked results.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Improve the standalone example and add searchable Hugo documentation.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Expose TypeFlow title settings through the adapter and document the available animation styles.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Index tags and categories from front matter and expose both filters in the docs search.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add JetBrains Mono and separate syntax colours for light and dark themes.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Show configurable pins with optional icons when the search input is empty.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Reveal docs search result titles with a TypeFlow word fade.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Generate a searchable changelog with Rivet.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Run the prebuilt index builder with Bun or Node, with file or stdin input and a guide for custom build scripts.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add a persistent light and dark theme switcher with a charcoal palette and muted orange accent.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Highlight the current table of contents section and add smooth anchor scrolling and page transitions.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add opt-in styled search diagnostics via a Logcad adapter.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Ship the CSS themes in the package and provide ZIP and tar.gz browser downloads.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Adopt GitHub Actions and standardize project scripts.",
+          "commit": {
+            "short": "6dc9f79",
+            "hash": "6dc9f79d142936346a1d6e026ef86b173e5a9c91",
+            "url": "https://github.com/staticcanvas/foxinsearch/commit/6dc9f79d142936346a1d6e026ef86b173e5a9c91"
+          },
+          "author": null
+        }
+      ],
+      "included": 17,
+      "excluded_non_version_bump": 1
+    },
+    {
+      "version": "unreleased",
+      "date": null,
+      "from": "v0.4.0",
+      "to": "6dc9f79d142936346a1d6e026ef86b173e5a9c91",
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    }
+  ]
+}

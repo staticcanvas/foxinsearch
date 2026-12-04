@@ -1,7 +1,10 @@
 {{ define "main" }}
   <section class="hero">
     <div class="hero-copy">
-      <h1>{{ .Title }}</h1>
+      <div class="hero-title-row">
+        <h1>{{ .Title }}</h1>
+        <span class="hero-version" aria-label="Version {{ hugo.Data.package.version }}">v{{ hugo.Data.package.version }}</span>
+      </div>
       <p>{{ .Description }}</p>
       <div class="hero-actions">
         <a class="primary-action" href="{{ (site.GetPage "/getting-started").RelPermalink }}">Get started</a>
@@ -12,6 +15,7 @@
       <img src="{{ "assets/foxinsearch.png" | relURL }}" width="128" height="128" alt="">
     </div>
   </section>
+  {{ partial "install-tabs.html" . }}
   <section class="guide-section" aria-labelledby="guide-title">
     <h2 id="guide-title">Documentation</h2>
     <ul class="guide-grid">

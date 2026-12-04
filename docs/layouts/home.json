@@ -1,7 +1,17 @@
 {{- $entries := slice -}}
+{{- $separator := "\u001e" -}}
+{{- $headingPattern := `(?s)<h[2-6]\b[^>]*\sid="([^"]+)"[^>]*>(.*?)</h[2-6]>` -}}
 {{- range site.RegularPages.ByWeight -}}
   {{- if not .Params.search_exclude -}}
-    {{- $entries = $entries | append (dict "title" .Title "content" (htmlUnescape .Plain) "excerpt" .Description "url" .RelPermalink "tags" (.Params.keywords | default slice)) -}}
+    {{- $blocks := split (replaceRE $headingPattern (printf "%s${0}" $separator) .Content) $separator -}}
+    {{- $sections := slice -}}
+    {{- range after 1 $blocks -}}
+      {{- $heading := index (findRESubmatch $headingPattern . 1) 0 -}}
+      {{- $body := trim (replaceRE `\s+` " " (htmlUnescape (plainify (strings.TrimPrefix (index $heading 0) .)))) " " -}}
+      {{- $sections = $sections | append (dict "id" (htmlUnescape (index $heading 1)) "title" (htmlUnescape (plainify (index $heading 2))) "content" $body) -}}
+    {{- end -}}
+    {{- $intro := trim (replaceRE `\s+` " " (htmlUnescape (plainify (index $blocks 0)))) " " -}}
+    {{- $entries = $entries | append (dict "title" .Title "content" $intro "excerpt" .Description "url" .RelPermalink "tags" (.Params.tags | default .Params.keywords | default slice) "categories" (.Params.categories | default .Params.category | default slice) "sections" $sections) -}}
   {{- end -}}
 {{- end -}}
 {{- $entries | jsonify -}}

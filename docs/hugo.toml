@@ -29,3 +29,18 @@ disableKinds = ['taxonomy', 'term']
 [[module.mounts]]
   source = '../node_modules/lunr/lunr.min.js'
   target = 'static/assets/lunr.min.js'
+[[module.mounts]]
+  source = '../package.json'
+  target = 'data/package.json'
+[[module.mounts]]
+  source = '../LICENSE'
+  target = 'static/license.txt'
+[[module.mounts]]
+  source = 'data'
+  target = 'data'
+[[module.mounts]]
+  source = '../node_modules/@staticcanvas/typeflow/dist/typeflow.esm.min.js'
+  target = 'static/assets/typeflow.js'
+[[module.mounts]]
+  source = '../node_modules/@staticcanvas/typeflow/LICENSE'
+  target = 'static/assets/typeflow-LICENSE.txt'

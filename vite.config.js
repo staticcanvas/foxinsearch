@@ -184,6 +184,7 @@ export default defineConfig({
           },
         },
         // copy source files to dist
+        { src: 'themes/css', dest: `dist/${pkg_name_WNNS}/themes` },
         { src: 'src', dest: `dist/${pkg_name_WNNS}` },
         { src: 'tools/build-search-index.mjs', dest: `dist/${pkg_name_WNNS}/tools` },
         // copy package-lock.json to dist for npm ci installs

@@ -28,3 +28,10 @@ automation-devops
 
 /release-assets/
 /example/foxin-built.css
+
+
+# dev tools
+gx/
+rivet/
+devtracker.md
+MIGRATION.md
