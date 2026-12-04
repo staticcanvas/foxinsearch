@@ -8,11 +8,37 @@
   "project": "staticcanvas/foxinsearch",
   "versions": [
     {
-      "version": "unreleased",
-      "date": null,
+      "version": "0.4.0",
+      "date": "2026-12-05",
       "from": "v0.3.1",
-      "to": "ec3b4f557c122a6d07a5cadc77f75067f8da2b23",
+      "to": "0b4cefcfd74699fb91268597cb193cca852ba2e5",
       "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Include remaining examples and changelog updates.",
+          "commit": {
+            "short": "0b4cefc",
+            "hash": "0b4cefcfd74699fb91268597cb193cca852ba2e5",
+            "url": "https://github.com/staticcanvas/foxinsearch/commit/0b4cefcfd74699fb91268597cb193cca852ba2e5"
+          },
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Prepare Foxinsearch 0.4.0.",
+          "commit": {
+            "short": "ec3b4f5",
+            "hash": "ec3b4f557c122a6d07a5cadc77f75067f8da2b23",
+            "url": "https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23"
+          },
+          "author": null
+        },
         {
           "category": "Changed",
           "type": null,
@@ -27,14 +53,14 @@
           "author": null
         }
       ],
-      "included": 1,
-      "excluded_non_version_bump": 1
+      "included": 3,
+      "excluded_non_version_bump": 2
     },
     {
       "version": "0.4.0",
-      "date": null,
-      "from": "4fe4ff9306664acf5a2bd46d559a7013a9995d77",
-      "to": "6dc9f79d142936346a1d6e026ef86b173e5a9c91",
+      "date": "2026-12-05",
+      "from": "v0.3.1",
+      "to": "0b4cefcfd74699fb91268597cb193cca852ba2e5",
       "entries": [
         {
           "category": "Added",
@@ -195,7 +221,30 @@
         }
       ],
       "included": 17,
-      "excluded_non_version_bump": 0
+      "excluded_non_version_bump": 2
+    },
+    {
+      "version": "unreleased",
+      "date": null,
+      "from": "v0.3.1",
+      "to": "ec3b4f557c122a6d07a5cadc77f75067f8da2b23",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Prepare Foxinsearch 0.4.0.",
+          "commit": {
+            "short": "ec3b4f5",
+            "hash": "ec3b4f557c122a6d07a5cadc77f75067f8da2b23",
+            "url": "https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23"
+          },
+          "author": null
+        }
+      ],
+      "included": 1,
+      "excluded_non_version_bump": 1
     }
   ]
 }

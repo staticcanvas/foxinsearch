@@ -1,14 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0]
+
+> 2026-12-05
 
 <!-- rivet:changelog:start -->
 
 ### Changed
 
+- Include remaining examples and changelog updates. ([0b4cefc](https://github.com/staticcanvas/foxinsearch/commit/0b4cefcfd74699fb91268597cb193cca852ba2e5))
 - Prepare Foxinsearch 0.4.0. ([ec3b4f5](https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23))
 
 <!-- rivet:changelog:end -->
+
+### Changed
+
+- Prepare Foxinsearch 0.4.0. ([ec3b4f5](https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23))
 
 ## [0.4.0]
 

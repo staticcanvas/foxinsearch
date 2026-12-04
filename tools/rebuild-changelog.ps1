@@ -37,4 +37,4 @@ if ([string]::IsNullOrWhiteSpace($FromTag)) {
 & $runner -RepositoryRoot $repository -ConfigPath $configPath -FromTag $FromTag `
     -UpdateReleaseDocs -UpdateChangelogJson -SkipVersion -SkipReadmeMetadata `
     -SkipTableOfContents -SkipReadmeValidation -DisableCommitAuthors `
-    -Exclude @('docs:*', 'chore(rivet):*') -DryRun:$DryRun
+    -Exclude @('docs:*', 'chore(rivet):*') -DryRun:$DryRun -UpdateMergeRequest -PrepRelease
