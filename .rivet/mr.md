@@ -4,7 +4,7 @@ Rivet Merge Request Template `Version 1`
 
 |                               |              |
 | ----------------------------- | ------------ |
-| **Generated Date:**           | `2026-12-05 04:01:56`  |
+| **Generated Date:**           | `2026-12-05 04:17:55`  |
 | **Commit logs parsed:**       | `2` |
 | **Gitlab Merge Link:**        | `link here`  |
 | **Gitlab Merge Request IID:** | `id here`    |
@@ -20,7 +20,7 @@ Rivet Merge Request Template `Version 1`
 
 |                |                       |
 | -------------- | --------------------- |
-| Title:         | `Release (none) Foxinsearch 0.4.0` |
+| Title:         | `Release (patch) Foxinsearch 0.4.1` |
 | Source branch: | `develop`       |
 | Target branch: | `main`       |
 
@@ -34,14 +34,14 @@ Rivet Merge Request Template `Version 1`
 
 ## **Change range**
 
-All changes after `v0.3.1` through the current `develop` branch.
+All changes after `v0.4.0-release` through the current `develop` branch.
 
 ## **Summary**
 
 <!-- rivet:mr-changes:start -->
 
-- Include remaining examples and changelog updates. ([0b4cefc](https://gitlab.com/staticcanvas/foxinsearch/-/commit/0b4cefcfd74699fb91268597cb193cca852ba2e5) — @sgkens)
-- Prepare Foxinsearch 0.4.0. ([ec3b4f5](https://gitlab.com/staticcanvas/foxinsearch/-/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23) — @sgkens)
+- Update semver to v0.4.1. ([a9c67aa](https://gitlab.com/staticcanvas/foxinsearch/-/commit/a9c67aa8f29b4871323948846838934e49b4415a) — @sgkens)
+- Parse the npm publish heredoc correctly. ([9da5183](https://gitlab.com/staticcanvas/foxinsearch/-/commit/9da5183b517f1a811a495fc66c2338eafa46ad10) — @sgkens)
 
 <!-- rivet:mr-changes:end -->
 
@@ -63,6 +63,7 @@ All changes after `v0.3.1` through the current `develop` branch.
 - [ ] Release notes are updated
 - [ ] Documentation site is updated with the latest changes
 - [ ] run rivet menu -> Release documentation
+- [ ] Update configured JavaScript package manifests to `0.4.1`.
 
 ## Review notes
 

@@ -8,6 +8,42 @@
   "project": "staticcanvas/foxinsearch",
   "versions": [
     {
+      "version": "0.4.1",
+      "date": "2026-12-05",
+      "from": "v0.4.0-release",
+      "to": "a9c67aa8f29b4871323948846838934e49b4415a",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update semver to v0.4.1.",
+          "commit": {
+            "short": "a9c67aa",
+            "hash": "a9c67aa8f29b4871323948846838934e49b4415a",
+            "url": "https://github.com/staticcanvas/foxinsearch/commit/a9c67aa8f29b4871323948846838934e49b4415a"
+          },
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Parse the npm publish heredoc correctly.",
+          "commit": {
+            "short": "9da5183",
+            "hash": "9da5183b517f1a811a495fc66c2338eafa46ad10",
+            "url": "https://github.com/staticcanvas/foxinsearch/commit/9da5183b517f1a811a495fc66c2338eafa46ad10"
+          },
+          "author": null
+        }
+      ],
+      "included": 2,
+      "excluded_non_version_bump": 1
+    },
+    {
       "version": "0.4.0",
       "date": "2026-12-05",
       "from": "v0.3.1",
@@ -54,11 +90,11 @@
         }
       ],
       "included": 3,
-      "excluded_non_version_bump": 2
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.4.0",
-      "date": "2026-12-05",
+      "date": null,
       "from": "v0.3.1",
       "to": "0b4cefcfd74699fb91268597cb193cca852ba2e5",
       "entries": [
@@ -221,7 +257,7 @@
         }
       ],
       "included": 17,
-      "excluded_non_version_bump": 2
+      "excluded_non_version_bump": 0
     },
     {
       "version": "unreleased",

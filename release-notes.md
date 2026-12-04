@@ -24,11 +24,14 @@
 
 <!-- rivet:release-notes:start -->
 
-Generated from `v0.3.1..HEAD` for Foxinsearch `0.4.0`.
+Generated from `v0.4.0-release..HEAD` for Foxinsearch `0.4.1`.
 
 ### Changed
 
-- Include remaining examples and changelog updates. ([0b4cefc](https://github.com/staticcanvas/foxinsearch/commit/0b4cefcfd74699fb91268597cb193cca852ba2e5))
-- Prepare Foxinsearch 0.4.0. ([ec3b4f5](https://github.com/staticcanvas/foxinsearch/commit/ec3b4f557c122a6d07a5cadc77f75067f8da2b23))
+- Update semver to v0.4.1. ([a9c67aa](https://github.com/staticcanvas/foxinsearch/commit/a9c67aa8f29b4871323948846838934e49b4415a))
+
+### Fixed
+
+- Parse the npm publish heredoc correctly. ([9da5183](https://github.com/staticcanvas/foxinsearch/commit/9da5183b517f1a811a495fc66c2338eafa46ad10))
 
 <!-- rivet:release-notes:end -->
