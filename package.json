@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/foxinsearch",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Lightweight client-side search engine for static sites using Lunr.js. Perfect for Jekyll, Hugo, and other static site generators.",
   "license": "MIT",
